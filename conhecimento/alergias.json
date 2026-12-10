@@ -1,0 +1,111 @@
+{
+  "_sobre": "Liga cada alergia que o paciente pode marcar aos princípios ou classes que ela atinge. Uma alergia que não está aqui é comparada pelo próprio nome com princípios e classes.",
+  "penicilinas": [
+    {
+      "termo": "penicilinas",
+      "severidade": "contraindicado",
+      "fonte": "Bula da amoxicilina (Anvisa)"
+    },
+    {
+      "termo": "cefalosporinas",
+      "severidade": "moderado",
+      "nota": "Existe uma pequena chance de reação cruzada entre penicilinas e cefalosporinas.",
+      "fonte": "Bula da cefalexina (Anvisa)"
+    }
+  ],
+  "anti-inflamatorios (aines)": [
+    {
+      "termo": "AINE",
+      "severidade": "contraindicado",
+      "fonte": "Bula do ibuprofeno (Anvisa)"
+    },
+    {
+      "termo": "ácido acetilsalicílico",
+      "severidade": "grave",
+      "nota": "Reações cruzadas entre anti-inflamatórios e AAS são comuns.",
+      "fonte": "Bula do ácido acetilsalicílico (Anvisa)"
+    }
+  ],
+  "acido acetilsalicilico": [
+    {
+      "termo": "ácido acetilsalicílico",
+      "severidade": "contraindicado",
+      "fonte": "Bula do ácido acetilsalicílico (Anvisa)"
+    },
+    {
+      "termo": "AINE",
+      "severidade": "grave",
+      "nota": "Reações cruzadas entre AAS e outros anti-inflamatórios são comuns.",
+      "fonte": "Bula do ácido acetilsalicílico (Anvisa)"
+    }
+  ],
+  "dipirona": [
+    {
+      "termo": "pirazolona",
+      "severidade": "contraindicado",
+      "fonte": "Bula da dipirona (Anvisa)"
+    }
+  ],
+  "sulfas": [
+    {
+      "termo": "sulfonamida",
+      "severidade": "contraindicado",
+      "fonte": "Bulas das sulfonamidas (Anvisa)"
+    },
+    {
+      "termo": "sulfonamida nao antibiotica",
+      "severidade": "leve",
+      "nota": "A reação cruzada entre sulfas antibióticas e diuréticos como a hidroclorotiazida é rara, mas vale observar.",
+      "fonte": "Bula da hidroclorotiazida (Anvisa)"
+    }
+  ],
+  "cefalosporinas": [
+    {
+      "termo": "cefalosporinas",
+      "severidade": "contraindicado",
+      "fonte": "Bula da cefalexina (Anvisa)"
+    },
+    {
+      "termo": "penicilinas",
+      "severidade": "moderado",
+      "nota": "Existe uma pequena chance de reação cruzada entre cefalosporinas e penicilinas.",
+      "fonte": "Bula da amoxicilina (Anvisa)"
+    }
+  ],
+  "paracetamol": [
+    {
+      "termo": "paracetamol",
+      "severidade": "contraindicado",
+      "fonte": "Bula do paracetamol (Anvisa)"
+    }
+  ],
+  "macrolideos": [
+    {
+      "termo": "macrolideo",
+      "severidade": "contraindicado",
+      "fonte": "Bula da azitromicina (Anvisa)"
+    }
+  ],
+  "quinolonas": [
+    {
+      "termo": "quinolona",
+      "severidade": "contraindicado",
+      "fonte": "Bula do ciprofloxacino (Anvisa)"
+    }
+  ],
+  "opioides": [
+    {
+      "termo": "opioide",
+      "severidade": "contraindicado",
+      "fonte": "Bula do tramadol (Anvisa)"
+    }
+  ],
+  "anticonvulsivantes": [
+    {
+      "termo": "anticonvulsivante",
+      "severidade": "grave",
+      "nota": "Reações cruzadas entre anticonvulsivantes aromáticos são comuns.",
+      "fonte": "Bula da carbamazepina (Anvisa)"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "_doc": "Substitutos terapêuticos por classe: para cada classe, as classes que cumprem a mesma finalidade. A YNA testa cada candidato no motor e só sugere os que resolvem o alerta sem criar outro grave ou contraindicado. A escolha final é sempre do prescritor.",
+  "estatina":                       { "classes": ["estatina"], "finalidade": "reduzir o colesterol" },
+  "macrolideo":                     { "classes": ["macrolideo", "penicilinas"], "finalidade": "tratar a infecção" },
+  "penicilinas":                    { "classes": ["macrolideo"], "finalidade": "tratar a infecção" },
+  "cefalosporinas":                 { "classes": ["macrolideo"], "finalidade": "tratar a infecção" },
+  "quinolona":                      { "classes": ["macrolideo", "penicilinas"], "finalidade": "tratar a infecção" },
+  "AINE":                           { "classes": ["analgesico"], "finalidade": "aliviar dor e febre" },
+  "opioide":                        { "classes": ["analgesico"], "finalidade": "aliviar a dor" },
+  "analgesico":                     { "classes": ["analgesico"], "finalidade": "aliviar dor e febre" },
+  "IECA":                           { "classes": ["BRA", "IECA"], "finalidade": "controlar a pressão" },
+  "BRA":                            { "classes": ["BRA", "IECA"], "finalidade": "controlar a pressão" },
+  "tiazidico":                      { "classes": ["tiazidico"], "finalidade": "controlar a pressão" },
+  "diuretico de alca":              { "classes": ["diuretico de alca"], "finalidade": "eliminar líquido" },
+  "diuretico poupador de potassio": { "classes": ["diuretico poupador de potassio"], "finalidade": "eliminar líquido" },
+  "biguanida":                      { "classes": ["iSGLT2"], "finalidade": "controlar o diabetes" },
+  "iSGLT2":                         { "classes": ["iSGLT2", "biguanida"], "finalidade": "controlar o diabetes" },
+  "beta2-agonista":                 { "classes": ["beta2-agonista"], "finalidade": "abrir os brônquios" },
+  "IBP":                            { "classes": ["IBP"], "finalidade": "proteger o estômago" },
+  "anticoagulante cumarinico":      { "classes": ["anticoagulante"], "finalidade": "prevenir trombose" },
+  "antiagregante plaquetario":      { "classes": ["antiagregante plaquetario"], "finalidade": "prevenir trombose" },
+  "anticonvulsivante":              { "classes": ["anticonvulsivante"], "finalidade": "controlar crises convulsivas" }
+}

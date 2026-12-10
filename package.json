@@ -1,0 +1,20 @@
+{
+  "name": "yna",
+  "version": "0.1.0",
+  "private": true,
+  "description": "YNA — Sistema de Apoio à Decisão Farmacoterapêutica",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "popular": "node scripts/popular-banco.js",
+    "test": "node --test",
+    "importar-anvisa": "node scripts/importar-anvisa.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

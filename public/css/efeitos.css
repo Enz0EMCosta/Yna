@@ -1,0 +1,147 @@
+/* YNA · camada de acabamento: cursor, seleção, botões, movimento e transições.
+   Carregada por TODAS as telas, depois dos estilos da página. */
+
+:root{
+  --e-roxo:#441b4b; --e-roxo-2:#5d3263; --e-roxo-3:#7c4e81;
+  --e-lilas:#ecb4ef; --e-lilas-2:#fcd6ff; --e-lilas-3:#f6eef7;
+  --e-mola:cubic-bezier(.2,.8,.2,1);
+  --e-pulo:cubic-bezier(.34,1.56,.64,1);
+  --e-cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M5 3.5v18.2c0 .9 1.1 1.3 1.7.7l4.3-4.4 2.9 6.6c.3.6 1 .9 1.6.6l2.2-1c.6-.3.9-1 .6-1.6l-2.9-6.5h6.1c.9 0 1.3-1.1.7-1.7L6.7 2.8C6.1 2.2 5 2.6 5 3.5Z' fill='%23441b4b' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3;
+  --e-cur-mao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M5 3.5v18.2c0 .9 1.1 1.3 1.7.7l4.3-4.4 2.9 6.6c.3.6 1 .9 1.6.6l2.2-1c.6-.3.9-1 .6-1.6l-2.9-6.5h6.1c.9 0 1.3-1.1.7-1.7L6.7 2.8C6.1 2.2 5 2.6 5 3.5Z' fill='%23ecb4ef' stroke='%23441b4b' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3;
+  --e-cur-texto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8 3.5c2 0 3.2.6 4 1.6.8-1 2-1.6 4-1.6M8 20.5c2 0 3.2-.6 4-1.6.8 1 2 1.6 4 1.6M12 5.1v13.8M9.5 12h5' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M8 3.5c2 0 3.2.6 4 1.6.8-1 2-1.6 4-1.6M8 20.5c2 0 3.2-.6 4-1.6.8 1 2 1.6 4 1.6M12 5.1v13.8M9.5 12h5' fill='none' stroke='%23441b4b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 12 12;
+}
+
+/* ---------- cursor na paleta ---------- */
+html,body{cursor:var(--e-cur),default}
+a,button,summary,label,select,[role=button],.chip span,.check,input[type=checkbox],input[type=radio],.pac summary,.alerta summary{cursor:var(--e-cur-mao),pointer!important}
+input:not([type=checkbox]):not([type=radio]),textarea{cursor:var(--e-cur-texto),text!important}
+button:disabled,.btn:disabled{cursor:var(--e-cur),not-allowed!important}
+
+/* anel que acompanha o mouse (só com mouse de verdade; criado pelo efeitos.js) */
+.cursor-anel{position:fixed;left:0;top:0;z-index:9999;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--e-lilas);box-shadow:0 0 0 1px rgba(68,27,75,.18);pointer-events:none;opacity:0;transition:opacity .25s,width .25s var(--e-mola),height .25s var(--e-mola),margin .25s var(--e-mola),background .25s,border-color .25s}
+.cursor-anel.ver{opacity:1}
+.cursor-anel.sobre{width:54px;height:54px;margin:-27px 0 0 -27px;background:rgba(236,180,239,.22);border-color:var(--e-roxo-3)}
+.cursor-anel.aperta{width:26px;height:26px;margin:-13px 0 0 -13px;background:rgba(236,180,239,.45)}
+.cursor-anel.texto{width:6px;height:30px;margin:-15px 0 0 -3px;border-radius:4px;opacity:0}
+
+/* ---------- seleção, cursor de digitação e rolagem ---------- */
+::selection{background:var(--e-lilas);color:var(--e-roxo)}
+input,textarea{caret-color:var(--e-roxo-3);accent-color:var(--e-roxo)}
+*{scrollbar-width:thin;scrollbar-color:#dcc3df transparent}
+input,select{transition:border-color .2s,box-shadow .25s,background .2s}
+
+/* ---------- troca de página suave (Edge/Chrome) ---------- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.18s ease both sai-pagina}
+::view-transition-new(root){animation:.32s var(--e-mola) both entra-pagina}
+@keyframes sai-pagina{to{opacity:0;transform:translateY(-6px)}}
+@keyframes entra-pagina{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- botões ---------- */
+.btn,.botao,.tomei,.icone,.olho,.fechar,.resultados button,.farma,.pular,.escolhido button,.confirma button{-webkit-tap-highlight-color:transparent}
+.btn,.botao,.tomei{position:relative;overflow:hidden;isolation:isolate;transition:background .2s,border-color .2s,color .2s,box-shadow .25s var(--e-mola),transform .25s var(--e-mola),opacity .15s}
+.btn svg,.botao svg,.tomei svg{transition:transform .25s var(--e-mola)}
+
+/* principal: degradê roxo, brilho que passa e leve elevação */
+.btn.prim,.app .acoes .btn.prim{background:linear-gradient(135deg,var(--acao) 0%,var(--acao-2) 100%);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 18px -10px rgba(68,27,75,.55)}
+.btn.prim::before,.botao::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-130%);transition:transform .8s var(--e-mola)}
+.botao::before{background:linear-gradient(110deg,transparent 30%,rgba(236,180,239,.55) 50%,transparent 70%)}
+.btn.sec{background-image:linear-gradient(var(--lilas-3),var(--lilas-3));background-repeat:no-repeat;background-size:0 100%;background-position:left;transition:background-size .35s var(--e-mola),border-color .2s,box-shadow .25s,transform .25s var(--e-mola)}
+.btn.ter{transition:background .2s,color .2s,transform .25s var(--e-mola)}
+
+@media(hover:hover){
+  .btn.prim:hover:not(:disabled),.botao:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 14px 26px -12px rgba(68,27,75,.6)}
+  .btn.prim:hover:not(:disabled)::before,.botao:hover::before{transform:translateX(130%)}
+  .btn.prim:hover:not(:disabled){background:linear-gradient(135deg,var(--acao-2) 0%,var(--acao-3) 100%)}
+  .btn.prim:hover svg:last-child:not(:first-child){transform:translateX(4px)}
+  .btn.sec:hover{background-size:100% 100%;border-color:var(--e-lilas);transform:translateY(-1px);box-shadow:0 10px 22px -16px rgba(68,27,75,.45)}
+  .btn.ter:hover svg{transform:scale(1.12) rotate(-6deg)}
+  .tomei:hover{transform:translateY(-1px);box-shadow:0 8px 16px -10px rgba(68,27,75,.45)}
+  .tomei:hover svg{transform:scale(1.15)}
+  .icone:hover svg,.fechar:hover svg{transform:scale(1.1)}
+  .fechar:hover svg{transform:rotate(90deg)}
+}
+.icone svg,.fechar svg,.olho svg{transition:transform .3s var(--e-mola)}
+.btn:active:not(:disabled),.botao:active,.tomei:active{transform:translateY(0) scale(.98);transition-duration:.08s}
+.icone:active,.olho:active,.fechar:active{transform:scale(.92)}
+.icone,.olho,.fechar{transition:background .2s,transform .15s}
+
+/* onda do clique (efeitos.js cria o .onda) */
+.onda{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);pointer-events:none;animation:onda .6s var(--e-mola) forwards}
+.btn.prim .onda{background:var(--sup);opacity:.3}
+@keyframes onda{to{transform:scale(1);opacity:0}}
+
+/* carregando: botão pulsa */
+.btn:disabled{animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.4}}
+
+/* ---------- foco ---------- */
+:focus-visible{outline:2px solid var(--e-roxo-3);outline-offset:3px;transition:outline-offset .15s}
+.botao:focus-visible{outline-color:var(--e-lilas)}
+
+/* ---------- links com sublinhado que cresce ---------- */
+.esqueci,.entrar a,.conta a,.med__alerta span:last-child{text-decoration:none!important;background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0 1.5px;transition:background-size .3s var(--e-mola),color .2s}
+.esqueci:hover,.entrar a:hover,.conta a:hover,.med__alerta:hover span:last-child{background-size:100% 1.5px}
+
+/* ---------- chips e caixas de seleção ---------- */
+.chip span{transition:background .2s,border-color .2s,color .2s,transform .25s var(--e-mola)}
+.chip span:active{transform:scale(.95)}
+.chip input:checked+span{animation:pop .35s var(--e-pulo)}
+.check input:checked{animation:pop .35s var(--e-pulo)}
+@keyframes pop{40%{transform:scale(1.08)}}
+
+/* ---------- cartões: elevação ao passar o mouse ---------- */
+.alerta,.dose,.med,.seguranca,.pac,.numeros div,.adesao div,.resultados button,.escolhido,.yna-msg{transition:transform .3s var(--e-mola),box-shadow .3s var(--e-mola),border-color .2s,background .2s}
+@media(hover:hover){
+  .dose:hover,.med:hover,.seguranca:hover,.resultados button:hover,.adesao div:hover{transform:translateY(-2px);box-shadow:0 12px 26px -18px rgba(68,27,75,.5)}
+  .alerta:hover,.pac:not([open]):hover{transform:translateY(-2px);box-shadow:0 14px 30px -20px rgba(68,27,75,.5)}
+  .numeros div:hover{transform:translateY(-2px);background:rgba(255,255,255,.16)}
+  .seguranca:hover .seta{transform:translateX(4px)}
+  .dose:hover{border-color:var(--e-lilas)}
+}
+.seguranca .seta{transition:transform .3s var(--e-mola)}
+
+/* dose tomada: o cartão comemora */
+.dose.ok{animation:feito .5s var(--e-pulo)}
+.dose.ok .tomei svg{animation:pop .45s var(--e-pulo)}
+@keyframes feito{40%{transform:scale(1.02)}}
+
+/* detalhes que abrem deslizando */
+.alerta details[open] dl,.pac[open] .pac__corpo{animation:abre .35s var(--e-mola)}
+@keyframes abre{from{opacity:0;transform:translateY(-6px)}}
+
+/* ---------- entrada dos elementos (efeitos.js marca com .entra e --i) ---------- */
+.entra{animation:entra .6s var(--e-mola) both;animation-delay:calc(min(var(--i,0), 12) * 55ms + 40ms)}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+
+/* anel do índice desenha e o número conta */
+.anel .arco{animation:arco 1.1s var(--e-mola) both .15s}
+@keyframes arco{from{stroke-dasharray:0 var(--c)}}
+
+/* mascote respirando */
+.yna,.lado__yna,.mini-yna{animation:flutua 6s ease-in-out infinite}
+.yna-msg .foto,.vazio-ok .foto{animation:flutua 5s ease-in-out infinite}
+@keyframes flutua{50%{transform:translateY(-6px)}}
+
+/* barra de navegação: indicador que desliza */
+.topo-desk nav a{position:relative;transition:color .2s,background .2s}
+.topo-desk nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:var(--acao);transform:scaleX(0);transition:transform .3s var(--e-mola)}
+.topo-desk nav a:hover::after,.topo-desk nav a[aria-current=page]::after{transform:scaleX(1)}
+
+/* janela/folha e véu */
+.veu{backdrop-filter:blur(0);transition:opacity .25s,backdrop-filter .3s}
+.veu.aberto,.app.aberta .veu{backdrop-filter:blur(3px)}
+
+/* aviso rápido com ícone de marca */
+.toast{background:linear-gradient(135deg,#2a1230,#441b4b);border-left:4px solid var(--e-lilas);transition:opacity .25s,transform .35s var(--e-pulo)}
+
+/* texto "carregando" com brilho */
+.carregando{background:linear-gradient(90deg,#9a8a9d 30%,var(--e-roxo-3) 50%,#9a8a9d 70%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:brilho 1.4s linear infinite}
+@keyframes brilho{to{background-position:-150% 0}}
+
+@media(prefers-reduced-motion:reduce){
+  .entra,.anel .arco,.yna,.lado__yna,.mini-yna,.yna-msg .foto,.vazio-ok .foto,.dose.ok,.carregando{animation:none!important}
+  .cursor-anel{display:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+@media(pointer:coarse){.cursor-anel{display:none}}

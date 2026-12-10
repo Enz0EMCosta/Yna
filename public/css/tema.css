@@ -1,0 +1,102 @@
+/* YNA · temas claro e escuro. Carregado depois dos estilos da página.
+   Papéis de cor: --sup (superfícies), --fundo (fundo da página), --marca (faixas roxas),
+   --acao (botões e destaques). --roxo continua sendo o roxo do texto e dos detalhes. */
+
+:root{
+  --sup:#fff; --fundo:#f7f3f8; --fundo-fora:#efe6f0;
+  --marca:#441b4b; --marca-2:#5d3263;
+  --acao:#441b4b; --acao-2:#5d3263; --acao-3:#7c4e81;
+}
+
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --sup:#1c1520; --fundo:#130e16; --fundo-fora:#0c080e;
+  --marca:#2a1430; --marca-2:#3b2042;
+  --acao:#8d4f96; --acao-2:#a2619f; --acao-3:#b778b5;
+  --roxo:#e3b3e8; --roxo-2:#d6a2dc; --roxo-3:#c48fcb;
+  --lilas:#ecb4ef; --lilas-2:#3a2941; --lilas-3:#2a1f2f;
+  --ink:#f5edf6; --suave:#b5a5b9; --borda:#3a2d40;
+  --ok:#66d19e; --ok-bg:#11291c; --erro:#ff8f84; --erro-bg:#3a1714;
+  --s-contra:#ff8f84; --s-contra-bg:#3a1714;
+  --s-grave:#ffa57c; --s-grave-bg:#3a1d12;
+  --s-mod:#f2bb63; --s-mod-bg:#33250f;
+  --s-leve:#dcaae1; --s-leve-bg:#2a1f2f;
+}
+
+/* ---------- ajustes do escuro ---------- */
+[data-theme=dark] body{background:var(--fundo-fora)}
+[data-theme=dark] .app{box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+[data-theme=dark] img[src$="logo-yna.png"]{content:url(/assets/logo-yna-branco.png)}
+[data-theme=dark] input::placeholder{color:#7d6d82}
+[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b5a5b9' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+[data-theme=dark] .veu{background:rgba(0,0,0,.6)}
+[data-theme=dark] .folha{box-shadow:0 -12px 40px -12px rgba(0,0,0,.7)}
+[data-theme=dark] .toast{background:linear-gradient(135deg,#2e1834,#43204b)}
+[data-theme=dark] .alerta.leve{border-left-color:var(--acao-3)}
+[data-theme=dark] .cursor-anel{box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+[data-theme=dark] ::selection{background:var(--acao);color:#fff}
+[data-theme=dark] *{scrollbar-color:#4a3a50 transparent}
+/* botão branco sobre o roxo (boas-vindas) vira superfície escura com texto lilás */
+[data-theme=dark] .botao{color:var(--roxo)}
+[data-theme=dark] .rod .botao{color:#fff}
+/* ilustrações chapadas: o lilás claro vira lilás profundo */
+[data-theme=dark] .ilu [fill="#f6eef7"],[data-theme=dark] .acesso .topo [fill="#f6eef7"]{fill:#2a1f2f}
+[data-theme=dark] .ilu [fill="#fff"]{fill:#f5edf6}
+[data-theme=dark] .ilu [stroke="#441b4b"]{stroke:#c48fcb}
+[data-theme=dark] .ilu [fill="#441b4b"]{fill:#8d4f96}
+[data-theme=dark] .ilu [fill="#5d3263"]{fill:#6d3a75}
+[data-theme=dark] .ilu [fill="#7c4e81"]{fill:#b778b5}
+[data-theme=dark] .ilu [fill="#fcd6ff"]{fill:#4a2f52}
+
+/* ---------- botão de tema: sol ↔ lua ---------- */
+.tema-botao{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--borda);background:var(--sup);color:var(--ink);cursor:pointer;transition:background .25s,border-color .25s,transform .2s,box-shadow .25s}
+.tema-botao:hover{border-color:var(--lilas);box-shadow:0 8px 18px -12px rgba(68,27,75,.5)}
+.tema-botao:active{transform:scale(.92)}
+.tema-botao svg{position:absolute;width:20px;height:20px;transition:transform .5s cubic-bezier(.65,0,.35,1),opacity .3s}
+.tema-botao .lua{transform:rotate(-90deg) scale(.4);opacity:0}
+[data-theme=dark] .tema-botao .sol{transform:rotate(90deg) scale(.4);opacity:0}
+[data-theme=dark] .tema-botao .lua{transform:none;opacity:1}
+/* sobre faixas roxas */
+.tema-botao.claro{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+.tema-botao.claro:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)}
+
+/* ---------- troca de tema: o novo tema cresce num círculo a partir do botão ---------- */
+.tema-trocando::view-transition-old(root),.tema-trocando::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.tema-trocando::view-transition-new(root){animation:vt-hold var(--vt-d,.8s) linear both;clip-path:circle(var(--vt-r,0px) at var(--vt-x,50%) var(--vt-y,50%))}
+@keyframes vt-hold{from{opacity:1}to{opacity:1}}
+.tema-trocando *,.tema-trocando *::before,.tema-trocando *::after{transition:none!important}
+
+/* ---------- cabeçalho do computador (inspirado em barras com navegação em pílula) ---------- */
+@media(min-width:900px){
+  .topo-desk{display:grid!important;grid-template-columns:1fr auto 1fr;gap:20px;height:76px;background:color-mix(in srgb,var(--fundo) 88%,transparent);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s;position:relative;z-index:5}
+  .topo-desk.rolou{border-bottom-color:var(--borda);box-shadow:0 10px 30px -24px rgba(31,20,34,.5)}
+  .topo-desk>a{justify-self:start}
+  .topo-desk nav{position:relative;display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--sup);box-shadow:0 1px 2px rgba(31,20,34,.06),0 6px 20px -12px rgba(31,20,34,.25);flex:none}
+  .topo-desk nav a{position:relative;z-index:1;height:40px;min-height:0;padding:0 18px;border-radius:999px;font-size:14px;color:var(--suave);transition:color .25s}
+  .topo-desk nav a:hover{background:none;color:var(--ink)}
+  .topo-desk nav a[aria-current=page]{background:none;color:#fff;font-weight:600}
+  .topo-desk nav a::after{display:none}
+  .topo-desk .pilula{position:absolute;left:0;top:4px;height:40px;border-radius:999px;background:var(--acao);transition:transform .45s cubic-bezier(.65,0,.35,1),width .45s cubic-bezier(.65,0,.35,1);pointer-events:none}
+  .topo-desk nav.pairando a[aria-current=page]:not(:hover){color:var(--suave)}
+  .topo-desk nav.pairando a:hover{color:#fff}
+  .topo-desk .usuario{justify-self:end;gap:8px}
+  .topo-desk .usuario b{display:none}
+  .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--ink);color:var(--sup);font:700 14px var(--t);letter-spacing:.02em;cursor:pointer;transition:transform .2s,box-shadow .25s}
+  .avatar:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(31,20,34,.6)}
+  /* entrada em cascata dos itens */
+  .topo-desk>a,.topo-desk nav,.topo-desk .usuario>*{animation:desce .6s cubic-bezier(.215,.61,.355,1) both}
+  .topo-desk nav{animation-delay:.05s}
+  .topo-desk .usuario>*:nth-child(1){animation-delay:.1s}
+  .topo-desk .usuario>*:nth-child(2){animation-delay:.15s}
+  .topo-desk .usuario>*:nth-child(3){animation-delay:.2s}
+}
+@keyframes desce{from{opacity:0;transform:translateY(-12px)}}
+@media(prefers-reduced-motion:reduce){.topo-desk>a,.topo-desk nav,.topo-desk .usuario>*{animation:none}.topo-desk .pilula{transition:none}}
+
+/* ---------- avatar com foto (todas as larguras) ---------- */
+a.avatar{text-decoration:none}
+.avatar.com-foto{background:center/cover no-repeat var(--lilas-3);color:transparent}
+
+/* ---------- letras maiores (perfil: dificuldade para enxergar) ---------- */
+.texto-grande .rolagem>*,.texto-grande .folha__cab,.texto-grande .folha__corpo,.texto-grande .painel-lateral>*{zoom:1.15}
+.texto-grande .chip span,.texto-grande .btn{min-height:50px}

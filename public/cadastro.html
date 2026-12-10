@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<script src="/js/tema.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YNA · Criar conta</title>
+<link rel="icon" type="image/png" href="/assets/logo-yna.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/yna.css">
+<style>
+.topo{display:flex;align-items:center;gap:8px;padding:14px 16px 0}
+.progresso{flex:1;display:flex;gap:6px;padding-right:12px}
+.progresso i{flex:1;height:5px;border-radius:9px;background:var(--lilas-3);transition:background .3s}
+.progresso i.feito{background:var(--acao)}
+.passo-n{font-size:13px;color:var(--suave);padding:0 24px;margin-top:18px}
+
+.cab{display:flex;gap:14px;align-items:flex-end;padding:6px 24px 0}
+.cab h1{font-size:28px}
+.cab .sub{margin-top:6px}
+.cab__txt{flex:1}
+.mini-yna{flex:none;width:64px;height:64px;border-radius:50%;background:var(--lilas-3);overflow:hidden;position:relative;border:3px solid var(--sup);box-shadow:0 6px 16px -8px rgba(68,27,75,.4)}
+.mini-yna img{position:absolute;left:50%;top:4px;width:120%;transform:translateX(-50%)}
+
+form{display:contents}
+.passo{padding:24px 24px 24px;display:grid;gap:18px;align-content:start}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grupo{display:grid;gap:10px}
+.grupo .rotulo{display:flex;justify-content:space-between;align-items:baseline}
+.outra{display:flex;gap:8px}
+.outra input{height:44px;border-radius:12px;font-size:15px}
+.outra .btn{width:auto;height:44px;padding:0 16px;border-radius:12px;font-size:15px}
+.forca{height:4px;border-radius:9px;background:var(--lilas-3);overflow:hidden}
+.forca i{display:block;height:100%;width:0;background:var(--roxo-3);transition:width .2s,background .2s}
+
+.rodape{padding:12px 24px 24px;border-top:1px solid var(--borda);background:var(--sup);display:grid;gap:12px}
+.entrar{font-size:14px;color:var(--suave);text-align:center}
+.entrar a{color:var(--roxo);font-weight:600;text-decoration:none}
+
+/* computador */
+@media(min-width:900px){
+  .app{display:grid;grid-template-columns:minmax(360px, 40%) minmax(0, 1fr);grid-template-rows:auto minmax(0, 1fr) auto;background:var(--sup)}
+  .lado{grid-column:1;grid-row:1 / 4;background:var(--marca);color:var(--branco);padding:40px 48px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .lado::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:48px solid var(--marca-2);right:-200px;bottom:-160px}
+  .lado__logo{height:34px;display:block}
+  .lado__corpo{margin:auto 0;position:relative;max-width:440px}
+  .lado__yna{width:120px;height:120px;border-radius:50%;background:var(--lilas-3);border:5px solid rgba(255,255,255,.9);overflow:hidden;position:relative}
+  .lado__yna img{position:absolute;left:50%;top:6px;width:125%;transform:translateX(-50%)}
+  .lado h2{color:var(--branco);font-size:32px;line-height:1.12;margin-top:24px;letter-spacing:-.02em}
+  .lado p{color:rgba(255,255,255,.75);margin-top:12px;font-size:16px}
+  .passos{list-style:none;padding:0;margin-top:28px;display:grid;gap:10px}
+  .passos li{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.6);font-weight:500}
+  .passos span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.35);font-size:14px}
+  .passos li.ativo{color:var(--branco)}
+  .passos li.ativo span{background:var(--sup);color:var(--roxo);border-color:var(--branco)}
+  .passos li.feito span{background:var(--lilas);color:var(--roxo);border-color:var(--lilas)}
+  .lado small{position:relative;color:rgba(255,255,255,.6);font-size:13px}
+  .topo,.rolagem,.rodape{grid-column:2;padding-inline:max(24px, calc((100% - 560px) / 2))}
+  .topo{padding-top:32px}
+  .rolagem{padding-top:8px}
+  .passo-n,.cab,.passo{padding-inline:0}
+  .mini-yna{display:none}
+  .cab h1{font-size:32px}
+  .rodape{padding-bottom:32px}
+}
+</style>
+<link rel="stylesheet" href="/css/efeitos.css">
+<link rel="stylesheet" href="/css/tema.css">
+<script src="/js/efeitos.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="lado so-desk" aria-hidden="true">
+    <a href="/"><img class="lado__logo" src="/assets/logo-yna-branco.png" alt=""></a>
+    <div class="lado__corpo">
+      <div class="lado__yna"><img src="/assets/yna.png" alt=""></div>
+      <h2>Seus remédios conferidos antes de começar</h2>
+      <p>A Yna verifica interações, duplicidades, alergias e doses, e explica cada alerta em linguagem simples.</p>
+      <ol class="passos">
+        <li><span>1</span>Conta</li>
+        <li><span>2</span>Sobre você</li>
+        <li><span>3</span>Sua saúde</li>
+      </ol>
+    </div>
+    <small>A YNA orienta, mas não substitui a avaliação de um profissional de saúde.</small>
+  </aside>
+  <header class="topo">
+    <button class="icone" id="voltar" type="button" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="progresso" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+  </header>
+
+  <form id="form" novalidate>
+    <div class="rolagem">
+      <p class="passo-n" id="passo-n">Passo 1 de 3</p>
+
+      <!-- Passo 1 -->
+      <section class="passo-wrap" data-passo="1">
+        <div class="cab">
+          <div class="cab__txt">
+            <h1>Crie sua conta</h1>
+            <p class="sub">Leva menos de dois minutos.</p>
+          </div>
+          <div class="mini-yna" aria-hidden="true"><img src="/assets/yna.png" alt=""></div>
+        </div>
+        <div class="passo">
+          <div class="campo" id="c-nome">
+            <label for="nome">Nome</label>
+            <input id="nome" autocomplete="name" placeholder="Como você quer ser chamado" required minlength="2" maxlength="80">
+            <span class="erro">Informe seu nome.</span>
+          </div>
+          <div class="campo" id="c-email">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required maxlength="160">
+            <span class="erro">Informe um e-mail válido.</span>
+          </div>
+          <div class="campo" id="c-senha">
+            <label for="senha">Senha</label>
+            <div class="ent">
+              <input id="senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8" maxlength="128">
+              <button type="button" class="olho" id="olho" aria-label="Mostrar senha" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="forca" aria-hidden="true"><i id="forca"></i></div>
+            <span class="erro">A senha precisa ter pelo menos 8 caracteres.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Passo 2 -->
+      <section class="passo-wrap" data-passo="2" hidden>
+        <div class="cab">
+          <div class="cab__txt">
+            <h1>Sobre você</h1>
+            <p class="sub">Idade e peso ajudam a Yna a conferir se as doses estão adequadas.</p>
+          </div>
+          <div class="mini-yna" aria-hidden="true"><img src="/assets/yna.png" alt=""></div>
+        </div>
+        <div class="passo">
+          <div class="duas">
+            <div class="campo" id="c-idade">
+              <label for="idade">Idade</label>
+              <div class="ent">
+                <input id="idade" type="number" inputmode="numeric" min="0" max="120" step="1" required placeholder="0">
+                <span class="unidade">anos</span>
+              </div>
+              <span class="erro">Informe uma idade válida.</span>
+            </div>
+            <div class="campo" id="c-peso">
+              <label for="peso">Peso <span class="dica">(opcional)</span></label>
+              <div class="ent">
+                <input id="peso" type="number" inputmode="decimal" min="1" max="400" step="0.1" placeholder="0">
+                <span class="unidade">kg</span>
+              </div>
+              <span class="erro">Informe um peso válido.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Passo 3 -->
+      <section class="passo-wrap" data-passo="3" hidden>
+        <div class="cab">
+          <div class="cab__txt">
+            <h1>Sua saúde</h1>
+            <p class="sub">Marque o que se aplica. Você pode mudar depois.</p>
+          </div>
+          <div class="mini-yna" aria-hidden="true"><img src="/assets/yna.png" alt=""></div>
+        </div>
+        <div class="passo">
+          <fieldset class="grupo" style="border:0;padding:0">
+            <legend class="rotulo">Condições de saúde</legend>
+            <div class="chips" id="comorbidades"></div>
+            <div class="outra">
+              <input id="outra-comorbidade" placeholder="Outra condição" maxlength="60" aria-label="Outra condição de saúde">
+              <button type="button" class="btn sec" data-add="comorbidades">Adicionar</button>
+            </div>
+          </fieldset>
+          <fieldset class="grupo" style="border:0;padding:0">
+            <legend class="rotulo">Alergias a medicamentos</legend>
+            <div class="chips" id="alergias"></div>
+            <div class="outra">
+              <input id="outra-alergia" placeholder="Outra alergia" maxlength="60" aria-label="Outra alergia">
+              <button type="button" class="btn sec" data-add="alergias">Adicionar</button>
+            </div>
+          </fieldset>
+          <label class="check" id="c-ciente">
+            <input type="checkbox" id="ciente">
+            <span>Entendo que a YNA orienta, mas não substitui a avaliação de um médico ou farmacêutico.</span>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <div class="rodape">
+      <p class="aviso" id="aviso" role="alert" hidden></p>
+      <button class="btn prim" id="avancar" type="submit">Continuar</button>
+      <p class="entrar" id="ja-tenho">Já tem conta? <a href="/#entrar">Entrar</a></p>
+    </div>
+  </form>
+</div>
+
+<script type="module">
+import { COMORBIDADES, ALERGIAS } from '/js/saude.js';
+import { api, ligarOlho, esc } from '/js/api.js';
+
+
+const $ = (id) => document.getElementById(id);
+const secoes = [...document.querySelectorAll('.passo-wrap')];
+const barras = [...document.querySelectorAll('.progresso i')];
+let passo = 1;
+
+const chip = (grupo, valor, marcado = false) =>
+  `<label class="chip"><input type="checkbox" name="${grupo}" value="${esc(valor)}"${marcado ? ' checked' : ''}><span>${esc(valor)}</span></label>`;
+$('comorbidades').innerHTML = COMORBIDADES.map((c) => chip('comorbidades', c)).join('');
+$('alergias').innerHTML = ALERGIAS.map((a) => chip('alergias', a)).join('');
+
+// "Outra": adiciona um chip já marcado
+document.querySelectorAll('[data-add]').forEach((b) => {
+  const grupo = b.dataset.add;
+  const input = grupo === 'comorbidades' ? $('outra-comorbidade') : $('outra-alergia');
+  const add = () => {
+    const v = input.value.trim();
+    if (!v) return input.focus();
+    const existente = [...document.querySelectorAll(`input[name=${grupo}]`)].find((i) => i.value.toLowerCase() === v.toLowerCase());
+    if (existente) existente.checked = true;
+    else $(grupo).insertAdjacentHTML('beforeend', chip(grupo, v, true));
+    input.value = '';
+    input.focus();
+  };
+  b.addEventListener('click', add);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+});
+
+ligarOlho($('olho'), $('senha'));
+$('ciente').addEventListener('change', () => aviso(''));
+$('senha').addEventListener('input', () => {
+  const s = $('senha').value;
+  const pts = (s.length >= 8) + (s.length >= 12) + /[A-Z]/.test(s) + /\d/.test(s) + /[^\w]/.test(s);
+  $('forca').style.width = `${Math.min(100, pts * 20)}%`;
+  $('forca').style.background = pts >= 4 ? 'var(--ok)' : 'var(--roxo-3)';
+});
+
+const aviso = (msg) => { $('aviso').textContent = msg; $('aviso').hidden = !msg; };
+
+function validar(id, input) {
+  const ok = input.checkValidity() && (input.id !== 'nome' || input.value.trim().length >= 2);
+  $(id).classList.toggle('ruim', !ok);
+  input.setAttribute('aria-invalid', String(!ok));
+  return ok;
+}
+const CAMPOS = { 1: [['c-nome', 'nome'], ['c-email', 'email'], ['c-senha', 'senha']], 2: [['c-idade', 'idade'], ['c-peso', 'peso']], 3: [] };
+for (const lista of Object.values(CAMPOS)) for (const [id, campo] of lista) {
+  $(campo).addEventListener('input', () => { if ($(id).classList.contains('ruim')) validar(id, $(campo)); });
+}
+
+function mostrar(n) {
+  passo = n;
+  secoes.forEach((s) => (s.hidden = Number(s.dataset.passo) !== n));
+  barras.forEach((b, i) => b.classList.toggle('feito', i < n));
+  $('passo-n').textContent = `Passo ${n} de 3`;
+  document.querySelectorAll('.passos li').forEach((li, i) => { li.classList.toggle('ativo', i === n - 1); li.classList.toggle('feito', i < n - 1); });
+  $('avancar').textContent = n === 3 ? 'Criar conta' : 'Continuar';
+  $('ja-tenho').hidden = n !== 1;
+  aviso('');
+  document.querySelector('.rolagem').scrollTop = 0;
+  const primeiro = secoes[n - 1].querySelector('input');
+  if (primeiro && matchMedia('(hover: hover)').matches) primeiro.focus();
+}
+
+$('voltar').addEventListener('click', () => (passo > 1 ? mostrar(passo - 1) : (location.href = '/#entrar')));
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  aviso('');
+  for (const [id, campo] of CAMPOS[passo]) if (!validar(id, $(campo))) return $(campo).focus();
+  if (passo < 3) return mostrar(passo + 1);
+
+  if (!$('ciente').checked) return aviso('Para continuar, confirme que leu o aviso acima.');
+  const marcados = (g) => [...document.querySelectorAll(`input[name=${g}]:checked`)].map((i) => i.value);
+  const btn = $('avancar');
+  btn.disabled = true; btn.textContent = 'Criando sua conta…';
+  try {
+    await api('/cadastro', {
+      metodo: 'POST',
+      redirecionar401: false,
+      corpo: {
+        nome: $('nome').value, email: $('email').value, senha: $('senha').value,
+        idade: $('idade').value, peso_kg: $('peso').value || null,
+        comorbidades: marcados('comorbidades'), alergias: marcados('alergias'), ciente: true,
+      },
+    });
+    location.href = '/app?novo=1';
+  } catch (err) {
+    btn.disabled = false; btn.textContent = 'Criar conta';
+    if (err.status === 409) { mostrar(1); $('c-email').classList.add('ruim'); }
+    aviso(err.message);
+  }
+});
+
+mostrar(1);
+</script>
+</body>
+</html>

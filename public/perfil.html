@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<script src="/js/tema.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YNA · Meu perfil</title>
+<link rel="icon" type="image/png" href="/assets/logo-yna.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/yna.css">
+<style>
+.barra-topo{display:flex;align-items:center;gap:6px;padding:12px 12px 0}
+.barra-topo h1{font-size:18px;flex:1}
+.barra-topo .tema-botao{margin-right:8px;width:40px;height:40px}
+.perfil{display:grid;gap:16px;padding:16px 20px 120px}
+.cartao{border:1px solid var(--borda);border-radius:20px;padding:20px;background:var(--sup)}
+.cartao h2{font-size:18px}
+.cartao>.sub{font-size:14px;color:var(--suave);margin-top:4px;line-height:1.45}
+
+/* identidade e foto */
+.ident{display:grid;justify-items:center;text-align:center;gap:4px;background:linear-gradient(160deg,var(--marca),var(--marca-2));color:#fff;border:0;position:relative;overflow:hidden}
+.ident::before{content:'';position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06);top:-120px;right:-90px}
+.foto-perfil{position:relative;width:112px;height:112px;margin-bottom:10px}
+.foto-perfil .disco{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16) center/cover no-repeat;border:3px solid rgba(255,255,255,.85);font:700 36px var(--t);color:#fff;box-shadow:0 14px 30px -14px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.foto-perfil:hover .disco{transform:scale(1.04)}
+.foto-perfil label{position:absolute;right:-2px;bottom:2px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sup);color:var(--roxo);cursor:pointer;box-shadow:0 6px 14px -6px rgba(0,0,0,.5);transition:transform .2s}
+.foto-perfil label:hover{transform:scale(1.1) rotate(-8deg)}
+.foto-perfil label svg{width:20px;height:20px}
+.foto-perfil input{position:absolute;opacity:0;width:1px;height:1px}
+.foto-perfil input:focus-visible+label{outline:2px solid #fff;outline-offset:2px}
+.ident b{font:700 20px var(--t);color:#fff;position:relative}
+.ident span{font-size:14px;color:rgba(255,255,255,.75);position:relative}
+.ident .acoes-foto{display:flex;gap:8px;margin-top:12px;position:relative}
+.ident .acoes-foto button{height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:600 13px var(--b);cursor:pointer;transition:background .2s}
+.ident .acoes-foto button:hover{background:rgba(255,255,255,.18)}
+
+/* interruptor */
+.interruptor{display:flex;gap:14px;align-items:center;cursor:pointer;margin-top:14px;position:relative}
+.interruptor input{position:absolute;opacity:0;width:1px;height:1px}
+.interruptor .trilho{flex:none;width:54px;height:32px;border-radius:99px;background:var(--borda);position:relative;transition:background .3s}
+.interruptor .trilho::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.65,0,.35,1)}
+.interruptor input:checked+.trilho{background:var(--acao)}
+.interruptor input:checked+.trilho::after{transform:translateX(22px)}
+.interruptor input:focus-visible+.trilho{outline:2px solid var(--roxo-3);outline-offset:3px}
+.interruptor b{display:block;font-weight:600;font-size:15px}
+.interruptor small{display:block;font-size:13px;color:var(--suave);line-height:1.4;margin-top:2px}
+.amostra{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--lilas-3);color:var(--roxo);font-size:14px;line-height:1.45}
+
+.form{display:grid;gap:16px}
+.form .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .grupo{border:0;padding:0;margin:0;display:grid;gap:12px}
+.form .grupo legend{padding:0;margin-bottom:12px}
+.form .chips{gap:8px}
+.outra{display:flex;gap:8px}
+.outra input{height:44px;border-radius:12px;font-size:15px;min-width:0}
+.outra .btn{width:auto;height:44px;padding:0 16px;border-radius:12px;font-size:15px;flex:none}
+.salvar{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 20px;background:linear-gradient(transparent,var(--sup) 30%);z-index:4}
+.contagem{font-size:13px;color:var(--suave);font-weight:400}
+.carregando{padding:60px 20px;text-align:center;color:var(--suave)}
+
+/* computador */
+@media(min-width:900px){
+  .perfil{max-width:1200px;margin:0 auto;padding:32px 32px 48px;grid-template-columns:360px minmax(0,1fr);gap:20px 32px;align-items:start}
+  .titulo-desk{grid-column:1/-1;font-size:30px}
+  .lado{display:grid;gap:16px;position:sticky;top:0}
+  .form-cartoes{display:grid;gap:16px}
+  .salvar{position:static;background:none;padding:0;display:flex;justify-content:flex-end;gap:10px}
+  .salvar .btn{width:auto;padding:0 28px}
+  .cartao{padding:24px}
+}
+</style>
+<link rel="stylesheet" href="/css/efeitos.css">
+<link rel="stylesheet" href="/css/tema.css">
+<script src="/js/efeitos.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topo-desk">
+    <a href="/app"><img src="/assets/logo-yna.png" alt="YNA"></a>
+    <nav aria-label="Principal"><a href="/app">Início</a><a href="/alertas">Segurança do tratamento</a><a href="/mapa">Perto de você</a></nav>
+    <div class="usuario"><b id="nome-desk"></b><button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button><a class="avatar" id="avatar-desk" href="/perfil" aria-current="page" aria-label="Meu perfil" title="Meu perfil"></a></div>
+  </header>
+  <header class="barra-topo so-mobile">
+    <a class="icone" href="/app" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </a>
+    <h1>Meu perfil</h1>
+    <button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+  </header>
+
+  <main class="rolagem" id="rolagem">
+    <p class="carregando" id="carregando">Carregando seu perfil…</p>
+    <form class="perfil" id="form" novalidate hidden>
+      <h1 class="so-desk titulo-desk">Meu perfil</h1>
+
+      <div class="lado">
+        <section class="cartao ident" aria-label="Foto e conta">
+          <div class="foto-perfil">
+            <div class="disco" id="disco"></div>
+            <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp">
+            <label for="arquivo" title="Trocar foto" aria-label="Trocar foto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </label>
+          </div>
+          <b id="ident-nome"></b>
+          <span id="ident-email"></span>
+          <div class="acoes-foto">
+            <button type="button" id="trocar-foto">Trocar foto</button>
+            <button type="button" id="remover-foto" hidden>Remover</button>
+          </div>
+        </section>
+
+        <section class="cartao" id="c-farma" aria-labelledby="t-farma" hidden>
+          <h2 id="t-farma">Quem cuida de você</h2>
+          <p class="sub">Ela revisa seus remédios e avisa você aqui no app quando mudar algo.</p>
+          <div id="farma" style="margin-top:14px"></div>
+        </section>
+
+        <section class="cartao" aria-labelledby="t-acess">
+          <h2 id="t-acess">Acessibilidade</h2>
+          <label class="interruptor">
+            <input type="checkbox" id="visual">
+            <span class="trilho" aria-hidden="true"></span>
+            <span><b>Letras maiores</b><small>Para quem tem dificuldade para enxergar. Aumenta textos e botões em todas as telas.</small></span>
+          </label>
+          <p class="amostra" id="amostra" hidden>Pronto! Os textos ficaram maiores em todas as telas.</p>
+        </section>
+
+        <button class="btn ter so-desk" type="button" data-sair>Sair da conta</button>
+      </div>
+
+      <div class="form-cartoes">
+        <section class="cartao form" aria-labelledby="t-dados">
+          <h2 id="t-dados">Seus dados</h2>
+          <div class="campo" id="c-nome">
+            <label for="nome">Nome</label>
+            <input id="nome" autocomplete="name" maxlength="80" required minlength="2">
+            <span class="erro">Informe seu nome.</span>
+          </div>
+          <div class="duas">
+            <div class="campo" id="c-idade">
+              <label for="idade">Idade</label>
+              <div class="ent"><input id="idade" type="number" inputmode="numeric" min="0" max="120" required><span class="unidade">anos</span></div>
+              <span class="erro">Idade entre 0 e 120.</span>
+            </div>
+            <div class="campo" id="c-peso">
+              <label for="peso">Peso <span class="dica">(opcional)</span></label>
+              <div class="ent"><input id="peso" type="number" inputmode="decimal" min="1" max="400" step="0.1"><span class="unidade">kg</span></div>
+              <span class="erro">Peso entre 1 e 400 kg.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="cartao form" aria-labelledby="t-cond">
+          <div><h2 id="t-cond">Condições de saúde <span class="contagem" id="n-comorbidades"></span></h2>
+          <p class="sub" style="margin-top:4px;font-size:14px;color:var(--suave)">Elas mudam os alertas. A Yna confere tudo de novo quando você salvar.</p></div>
+          <fieldset class="grupo">
+            <legend class="rotulo sr">Condições de saúde</legend>
+            <div class="chips" id="comorbidades"></div>
+            <div class="outra">
+              <input id="outra-comorbidades" placeholder="Outra condição" maxlength="60" aria-label="Outra condição de saúde">
+              <button type="button" class="btn sec" data-add="comorbidades">Adicionar</button>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="cartao form" aria-labelledby="t-alerg">
+          <div><h2 id="t-alerg">Alergias a medicamentos <span class="contagem" id="n-alergias"></span></h2>
+          <p class="sub" style="margin-top:4px;font-size:14px;color:var(--suave)">A Yna bloqueia remédios da mesma família de uma alergia.</p></div>
+          <fieldset class="grupo">
+            <legend class="rotulo sr">Alergias a medicamentos</legend>
+            <div class="chips" id="alergias"></div>
+            <div class="outra">
+              <input id="outra-alergias" placeholder="Outra alergia" maxlength="60" aria-label="Outra alergia">
+              <button type="button" class="btn sec" data-add="alergias">Adicionar</button>
+            </div>
+          </fieldset>
+        </section>
+
+        <p class="aviso" id="aviso" role="alert" hidden></p>
+        <button class="btn ter so-mobile" type="button" data-sair>Sair da conta</button>
+        <div class="salvar">
+          <button class="btn prim" id="salvar" type="submit">Salvar alterações</button>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script type="module">
+import { api, esc, toast } from '/js/api.js';
+import { pintarAvatar, textoGrande, iniciais, cartaoFarmaceutica } from '/js/conta.js';
+import { COMORBIDADES, ALERGIAS } from '/js/saude.js';
+
+const $ = (id) => document.getElementById(id);
+const mesmo = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
+const chip = (grupo, valor, marcado) =>
+  `<label class="chip"><input type="checkbox" name="${grupo}" value="${esc(valor)}"${marcado ? ' checked' : ''}><span>${esc(valor)}</span></label>`;
+const marcados = (g) => [...document.querySelectorAll(`input[name=${g}]:checked`)].map((i) => i.value);
+let eu, perfil;
+
+function pintarIdent() {
+  const disco = $('disco');
+  pintarAvatar(disco, perfil);
+  pintarAvatar($('avatar-desk'), perfil);
+  if (!perfil.foto) disco.textContent = iniciais(perfil.nome);
+  $('ident-nome').textContent = perfil.nome;
+  $('ident-email').textContent = eu.visitante ? 'Conta de demonstração' : eu.email;
+  $('nome-desk').textContent = perfil.nome;
+  $('c-farma').hidden = !perfil.farmaceutico;
+  $('farma').innerHTML = cartaoFarmaceutica(perfil.farmaceutico, { rotulo: 'Sua farmacêutica' });
+  $('remover-foto').hidden = !perfil.foto;
+  $('trocar-foto').textContent = perfil.foto ? 'Trocar foto' : 'Adicionar foto';
+}
+
+function contar() {
+  for (const g of ['comorbidades', 'alergias']) {
+    const n = marcados(g).length;
+    $(`n-${g}`).textContent = n ? `· ${n} ${n === 1 ? 'marcada' : 'marcadas'}` : '';
+  }
+}
+
+function preencher() {
+  $('nome').value = perfil.nome;
+  $('idade').value = perfil.idade ?? '';
+  $('peso').value = perfil.peso_kg ?? '';
+  $('visual').checked = perfil.limitacao_visual;
+  for (const [grupo, padrao, atuais] of [['comorbidades', COMORBIDADES, perfil.comorbidades], ['alergias', ALERGIAS, perfil.alergias]]) {
+    const extras = atuais.filter((x) => !padrao.some((p) => mesmo(p, x)));
+    $(grupo).innerHTML = [...padrao, ...extras].map((v) => chip(grupo, v, atuais.some((x) => mesmo(x, v)))).join('');
+  }
+  contar();
+  pintarIdent();
+}
+
+async function iniciar() {
+  eu = await api('/eu');
+  if (eu.papel === 'farmaceutico') return location.replace('/painel');
+  perfil = await api(`/pacientes/${eu.paciente_id}`);
+  textoGrande(perfil.limitacao_visual);
+  preencher();
+  $('carregando').hidden = true;
+  $('form').hidden = false;
+}
+
+// ---------- foto ----------
+async function reduzir(arquivo) {
+  const img = await createImageBitmap(arquivo);
+  const lado = 320, s = Math.min(img.width, img.height);
+  const c = document.createElement('canvas');
+  c.width = c.height = lado;
+  c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, lado, lado);
+  return c.toDataURL('image/jpeg', 0.86);
+}
+async function salvarFoto(foto, msg) {
+  try {
+    perfil = await api(`/pacientes/${eu.paciente_id}`, { metodo: 'PUT', corpo: { foto } });
+    pintarIdent();
+    toast(msg);
+  } catch (err) { toast(err.message); }
+}
+$('trocar-foto').addEventListener('click', () => $('arquivo').click());
+$('arquivo').addEventListener('change', async () => {
+  const arq = $('arquivo').files[0];
+  $('arquivo').value = '';
+  if (!arq) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(arq.type)) return toast('Escolha uma imagem JPG, PNG ou WebP.');
+  try { await salvarFoto(await reduzir(arq), 'Foto atualizada.'); } catch { toast('Não consegui abrir essa imagem. Tente outra.'); }
+});
+$('remover-foto').addEventListener('click', () => salvarFoto(null, 'Foto removida.'));
+
+// ---------- letras maiores: vale na hora ----------
+$('visual').addEventListener('change', async () => {
+  const ligado = $('visual').checked;
+  textoGrande(ligado);
+  $('amostra').hidden = !ligado;
+  try {
+    perfil = await api(`/pacientes/${eu.paciente_id}`, { metodo: 'PUT', corpo: { limitacao_visual: ligado } });
+    toast(ligado ? 'Letras maiores ligadas.' : 'Letras no tamanho normal.');
+  } catch (err) { toast(err.message); }
+});
+
+// ---------- condições e alergias ----------
+document.addEventListener('change', (e) => { if (e.target.matches('input[name=comorbidades], input[name=alergias]')) contar(); });
+document.querySelectorAll('[data-add]').forEach((b) => {
+  const grupo = b.dataset.add;
+  const input = $(`outra-${grupo}`);
+  const add = () => {
+    const v = input.value.trim();
+    if (!v) return input.focus();
+    const existente = [...document.querySelectorAll(`input[name=${grupo}]`)].find((i) => mesmo(i.value, v));
+    if (existente) existente.checked = true;
+    else $(grupo).insertAdjacentHTML('beforeend', chip(grupo, v, true));
+    input.value = '';
+    input.focus();
+    contar();
+  };
+  b.addEventListener('click', add);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+});
+
+// ---------- salvar ----------
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('aviso').hidden = true;
+  const valido = (id, ok) => { $(id).classList.toggle('ruim', !ok); return ok; };
+  const nome = $('nome').value.trim(), idade = $('idade').value, peso = $('peso').value;
+  const ok = [
+    valido('c-nome', nome.length >= 2),
+    valido('c-idade', idade !== '' && +idade >= 0 && +idade <= 120 && Number.isInteger(+idade)),
+    valido('c-peso', peso === '' || (+peso >= 1 && +peso <= 400)),
+  ].every(Boolean);
+  if (!ok) return document.querySelector('.ruim input')?.focus();
+  const botao = $('salvar');
+  botao.disabled = true; botao.textContent = 'Salvando…';
+  try {
+    const antes = (await api(`/pacientes/${eu.paciente_id}/analise`)).indice.valor;
+    perfil = await api(`/pacientes/${eu.paciente_id}`, { metodo: 'PUT', corpo: {
+      nome, idade: Number(idade), peso_kg: peso === '' ? null : Number(peso),
+      comorbidades: marcados('comorbidades'), alergias: marcados('alergias'),
+    } });
+    const depois = (await api(`/pacientes/${eu.paciente_id}/analise`)).indice.valor;
+    preencher();
+    toast(antes !== depois ? `Perfil salvo. Índice de Segurança: ${antes} → ${depois}.` : 'Perfil salvo. Seus alertas foram conferidos de novo.');
+  } catch (err) {
+    $('aviso').textContent = err.message;
+    $('aviso').hidden = false;
+  } finally { botao.disabled = false; botao.textContent = 'Salvar alterações'; }
+});
+
+document.querySelectorAll('[data-sair]').forEach((b) => b.addEventListener('click', async () => {
+  await api('/logout', { metodo: 'POST', redirecionar401: false }).catch(() => {});
+  location.href = '/#entrar';
+}));
+
+iniciar().catch((err) => { if (err.status !== 401) $('carregando').textContent = err.message; });
+</script>
+</body>
+</html>

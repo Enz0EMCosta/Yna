@@ -1,0 +1,21 @@
+{
+  "_sobre": "Classes em que usar dois princípios ativos diferentes ao mesmo tempo costuma ser duplicidade terapêutica. O mesmo princípio ativo repetido é sempre duplicidade, em qualquer classe.",
+  "classes": [
+    "tiazidico",
+    "BRA",
+    "IECA",
+    "diuretico poupador de potassio",
+    "estatina",
+    "AINE",
+    "IBP",
+    "biguanida",
+    "iSGLT2",
+    "macrolideo",
+    "penicilinas",
+    "cefalosporinas",
+    "anticoagulante cumarinico",
+    "diuretico de alca",
+    "anticoagulante",
+    "antiagregante plaquetario"
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "nome": "Ana Luiza",
+    "idade": 62,
+    "peso_kg": 71,
+    "comorbidades": ["Hipertensão", "Asma"],
+    "alergias": ["Penicilinas", "Anti-inflamatórios (AINEs)"],
+    "usuario": { "email": "ana@yna.app", "papel": "paciente" },
+    "adesao": { "dias": 7, "taxa": 0.9 },
+    "prescricoes": [
+      { "medicamento": "Losartana Potássica", "dose_mg": 50,  "vezes_dia": 1, "horarios": ["08:00"] },
+      { "medicamento": "Ibuprofeno",          "dose_mg": 400, "vezes_dia": 3, "horarios": ["08:00", "14:00", "20:00"] },
+      { "medicamento": "Amoxicilina",         "dose_mg": 500, "vezes_dia": 3, "horarios": ["06:00", "14:00", "22:00"] }
+    ]
+  },
+  {
+    "nome": "José Carlos",
+    "idade": 74,
+    "peso_kg": 82,
+    "comorbidades": ["Hipertensão", "Doença renal"],
+    "alergias": [],
+    "adesao": { "dias": 10, "taxa": 0.55 },
+    "prescricoes": [
+      { "medicamento": "Losartana Potássica", "dose_mg": 50,  "vezes_dia": 1, "horarios": ["08:00"] },
+      { "medicamento": "Hidroclorotiazida",   "dose_mg": 25,  "vezes_dia": 1, "horarios": ["08:00"] },
+      { "medicamento": "Ibuprofeno",          "dose_mg": 600, "vezes_dia": 3, "horarios": ["08:00", "14:00", "20:00"] },
+      { "medicamento": "Metformina",          "dose_mg": 850, "vezes_dia": 2, "horarios": ["08:00", "20:00"] }
+    ]
+  },
+  {
+    "nome": "Marta Ribeiro",
+    "idade": 35,
+    "peso_kg": 58,
+    "comorbidades": ["Asma"],
+    "alergias": ["Penicilinas"],
+    "adesao": { "dias": 7, "taxa": 1 },
+    "prescricoes": [
+      { "medicamento": "Salbutamol", "dose_mg": null, "vezes_dia": 1, "horarios": [], "se_necessario": true },
+      { "medicamento": "Omeprazol",  "dose_mg": 20,   "vezes_dia": 1, "horarios": ["07:00"] }
+    ]
+  }
+]

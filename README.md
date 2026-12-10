@@ -20,6 +20,9 @@ A YNA apoia duas decisões:
 |---|---------|-------------|------------------|
 | D1 | **Este medicamento pode entrar no esquema do paciente?** | Paciente, orientado; farmacêutico | *Liberar*, *liberar com alerta* ou *não iniciar sem orientação* |
 | D2 | **Quais pacientes e problemas devem ser tratados primeiro?** | Farmacêutico | Lista de pacientes ordenada por risco e problemas priorizados com conduta |
+| D3 | **O que fazer com este alerta?** | Farmacêutico, com o prescritor | Alternativas testadas no motor (trocar por outro da mesma finalidade ou suspender), com o efeito de cada uma no índice |
+
+O ciclo de decisão fica completo: o sistema **identifica** o problema (alertas e índice), **monta alternativas** (sugestões e simulador "E se?"), apoia a **escolha** (comparação do índice antes e depois) e **acompanha o resultado** (registro de intervenções e evolução do índice).
 
 O **decisor principal é o farmacêutico**. O paciente fornece os dados e recebe orientações em linguagem simples. O sistema **recomenda e explica**. A decisão final é sempre de um profissional.
 
@@ -84,20 +87,22 @@ As escolhas priorizam **o mínimo de instalação e de conceitos novos**.
 ## 4. Escopo
 
 ### Entra
-- Cadastro e edição do perfil do paciente: idade, peso, comorbidades e alergias
+- Cadastro e edição do perfil do paciente: foto, idade, peso, comorbidades e alergias
+- Acessibilidade: opção de letras maiores para quem tem dificuldade para enxergar
 - Busca no catálogo da Anvisa por nome comercial ou princípio ativo
-- Cadastro de medicamentos do paciente com posologia (dose em mg, vezes ao dia, horários)
+- Cadastro e edição de medicamentos com posologia: dose em mg, até 6 horários por dia (atalhos como 08h/14h/20h) ou uso só quando precisar
 - **Simulação antes de adicionar (D1):** o motor avalia o medicamento antes de salvá-lo
 - Tela de alertas e Índice de Segurança calculados pelo motor
 - Registro de dose tomada e cálculo de adesão
-- Painel do farmacêutico: pacientes ordenados pelo Índice de Segurança (D2)
+- Painel do farmacêutico: só os pacientes sob a sua responsabilidade, ordenados pelo Índice de Segurança (D2)
+- **Acompanhamento do paciente (farmacêutico):** simulador "E se?" (retirar, trocar, ajustar ou adicionar e ver o índice antes de decidir), alternativas para cada alerta (D3), registro de intervenções e gráfico da evolução do índice
+- Alternativas também para o paciente: quando um remédio novo gera alerta, a YNA mostra opções mais seguras para levar ao médico
+- **Perto de você:** mapa de farmácias, UBS e hospitais próximos, com horário, telefone e rota (dados abertos do CNES)
 
 ### Fica de fora
-- Localização e mapa de unidades de saúde
 - Leitura de receita por foto (OCR/IA)
 - Histórico de exames e consultas
 - Leitura por voz, vídeos e compartilhamento com cuidador
-- Login com senha: a primeira versão usa uma **tela de seleção de usuário** para a demonstração
 - Publicação online (o projeto roda localmente; ver [Seção 10](#10-como-executar))
 
 ---
@@ -156,6 +161,9 @@ Princípios do motor:
 | `interacoes` | princípio/classe A, princípio/classe B, severidade, mecanismo, conduta, fonte |
 | `contraindicacoes` | princípio/classe, comorbidade, severidade, conduta, fonte |
 | `faixas_dose` | princípio ativo, dose diária mínima e máxima, fonte |
+| `usuarios` | contas (paciente ou farmacêutico); `pacientes.farmaceutico_id` liga cada paciente ao farmacêutico responsável. O farmacêutico tem perfil profissional: foto, CRF, telefone, local de atendimento e apresentação |
+| `intervencoes` | conduta do farmacêutico sobre um alerta: anotação, mudanças aplicadas, índice antes e depois, status (aberta/resolvida) e quando o paciente leu o aviso (`vista_paciente_em`) |
+| `indice_historico` | um ponto a cada mudança do Índice de Segurança, com o motivo |
 
 ---
 
@@ -167,17 +175,29 @@ Princípios do motor:
 | `GET` · `POST` | `/api/pacientes` | Lista e cria pacientes |
 | `GET` · `PUT` | `/api/pacientes/:id` | Lê e edita o perfil |
 | `GET` · `POST` | `/api/pacientes/:id/prescricoes` | Lista e adiciona medicamentos do paciente |
-| `DELETE` | `/api/prescricoes/:id` | Remove um medicamento do paciente |
+| `PUT` · `DELETE` | `/api/prescricoes/:id` | Edita (dose e horários) ou remove um medicamento do paciente |
 | `POST` | `/api/pacientes/:id/simular` | **D1:** avalia um medicamento antes de adicioná-lo |
 | `GET` | `/api/pacientes/:id/analise` | Achados e Índice de Segurança do esquema atual |
 | `POST` | `/api/prescricoes/:id/doses` | Registra uma dose tomada |
-| `GET` | `/api/painel` | **D2:** pacientes ordenados por risco |
+| `GET` | `/api/painel` | **D2:** pacientes do farmacêutico logado, ordenados por risco |
+| `POST` | `/api/pacientes/:id/cenario` | Análise "e se": `{remover, trocar, alterar, adicionar}` → índice e alertas antes e depois (não salva) |
+| `GET` | `/api/pacientes/:id/alternativas?achado=` | **D3:** trocas da mesma finalidade e suspensão, testadas no motor |
+| `GET` · `POST` | `/api/pacientes/:id/intervencoes` | Lista e registra intervenções (com a opção de aplicar o cenário no esquema) |
+| `PATCH` | `/api/intervencoes/:id` | Marca a intervenção como resolvida ou reabre |
+| `GET` | `/api/pacientes/:id/avisos` | Intervenções com mudança ou orientação que o paciente ainda não leu (com o cartão do farmacêutico) |
+| `POST` | `/api/intervencoes/:id/visto` | O paciente marca o aviso como lido |
+| `GET` · `PUT` | `/api/farmaceutico/perfil` | Perfil profissional do farmacêutico (foto, CRF, telefone, local, apresentação e troca de senha) |
+| `GET` | `/api/pacientes/:id/historico` | Evolução do Índice de Segurança |
+| `POST` | `/api/cadastro` · `/api/login` · `/api/logout` | Conta do paciente e sessão |
+| `GET` | `/api/pacientes/:id/hoje` | Doses do dia e se já foram tomadas |
+| `GET` | `/api/locais?lat=&lon=&raio=` | Farmácias, UBS e hospitais próximos (CNES, com cache de 7 dias) |
+| `GET` | `/api/geocodificar?q=` | Endereço ou CEP para coordenadas (Nominatim/OpenStreetMap) |
 
 ---
 
 ## 8. Casos de teste clínicos
 
-Paciente de referência: **Ana Luiza**, com hipertensão, diabetes e asma, em uso de Metformina 500 mg 2x/dia, Hidroclorotiazida 50 mg 1x/dia, Losartana 50 mg 2x/dia, Sinvastatina 40 mg à noite e Salbutamol spray se necessário.
+Paciente de referência dos testes automatizados (`tests/motor.test.js`; a Ana da demonstração é outra, veja a seção 10): **Ana Luiza**, com hipertensão, diabetes e asma, em uso de Metformina 500 mg 2x/dia, Hidroclorotiazida 50 mg 1x/dia, Losartana 50 mg 2x/dia, Sinvastatina 40 mg à noite e Salbutamol spray se necessário.
 
 | Caso | Ação | Pilar | Resultado esperado |
 |------|------|-------|--------------------|
@@ -244,13 +264,38 @@ yna/
 git clone <url-do-repositorio>
 cd yna
 npm install                  # instala o Express
-npm run importar-anvisa      # baixa o catálogo da Anvisa (~46 MB) e importa os registros ativos
-npm run popular              # cria as tabelas e carrega o conhecimento e os pacientes sintéticos
+npm run popular              # cria as tabelas e carrega o catálogo, o conhecimento e os pacientes sintéticos
 npm run dev                  # abre a aplicação em http://localhost:3000
 npm test                     # roda os casos de teste do motor
 ```
 
-O arquivo da Anvisa e o `db/yna.db` são gerados localmente e **não vão para o Git**.
+### Contas de demonstração
+
+Criadas pelo `npm run popular` (pacientes sintéticos). O login é o mesmo para os dois perfis: a YNA leva cada um para a sua área.
+
+| Perfil | E-mail | Senha |
+|--------|--------|-------|
+| Farmacêutica (Beatriz Andrade) | `farmaceutica@yna.app` | `Yna@2026` |
+| Paciente (Ana Luiza) | `ana@yna.app` | `Yna@2026` |
+
+Contas novas criadas pelo cadastro entram no acompanhamento da farmacêutica de demonstração.
+
+**Roteiro sugerido.** A Ana da demonstração tem hipertensão e asma, alergia a penicilinas e a anti-inflamatórios, e usa Losartana, Ibuprofeno e Amoxicilina: o Índice de Segurança começa em **0**.
+
+1. Entre como Beatriz, abra a Ana, veja as alternativas do alerta de alergia ao anti-inflamatório e registre a suspensão do Ibuprofeno com uma mensagem (o índice vai para 60).
+2. Entre como Ana: no Início aparece o aviso "Beatriz retirou Ibuprofeno do seu tratamento", com a foto, o CRF, o telefone da farmacêutica, a mensagem dela e o índice de 0 para 60.
+3. Ao tocar em **Entendi**, o aviso vai para o histórico em Segurança do tratamento, e o acompanhamento da Beatriz passa a mostrar "Paciente leu o aviso em…".
+
+Para recriar a demonstração do zero, apague `db/yna.db` (ou só a linha `versao_demo` da tabela `meta`) e reinicie o servidor.
+
+O catálogo da Anvisa já vem pronto em `conhecimento/catalogo-anvisa.json`. Para atualizá-lo, baixe o arquivo de dados abertos e rode o importador:
+
+```bash
+curl -LO https://dados.anvisa.gov.br/dados/DADOS_ABERTOS_MEDICAMENTOS.csv   # ~46 MB
+npm run importar-anvisa DADOS_ABERTOS_MEDICAMENTOS.csv
+```
+
+O CSV da Anvisa e o `db/yna.db` ficam só na máquina local e **não vão para o Git**.
 
 ### Publicação online (opcional)
 
@@ -261,25 +306,35 @@ A Vercel, onde o protótipo está hoje, não guarda alterações num arquivo SQL
 ## 11. Roadmap
 
 **Fase 1 — Base**
-- [ ] Estrutura do projeto, Express e SQLite
-- [ ] Importação do catálogo da Anvisa
-- [ ] Base de conhecimento curada para os medicamentos dos casos de teste
-- [ ] Pacientes sintéticos
+- [x] Estrutura do projeto, Express e SQLite
+- [x] Importação do catálogo da Anvisa (6.776 produtos ativos, com princípios reduzidos ao nome-base para o motor reconhecer as marcas)
+- [x] Base de conhecimento curada para os medicamentos dos casos de teste (22 medicamentos, 13 interações, 11 contraindicações, 18 faixas de dose, mapa de alergias)
+- [x] Pacientes sintéticos
 
 **Fase 2 — Motor de decisão**
-- [ ] Pilares 1 a 5, com testes C1–C10 e C12
-- [ ] Adesão (C11) e Índice de Segurança
-- [ ] Rotas `/simular` e `/analise`
+- [x] Pilares 1 a 5, com testes C1–C10 e C12
+- [x] Adesão (C11) e Índice de Segurança
+- [x] Rotas `/simular`, `/analise` e `/painel`
+- [x] Análise "e se" e alternativas testadas no motor (`src/motor/alternativas.js`, `conhecimento/alternativas.json`)
 
 **Fase 3 — Interface**
-- [ ] Telas do protótipo ligadas à API: perfil, medicamentos, adicionar medicamento e alertas
-- [ ] Registro de doses
-- [ ] Painel do farmacêutico
-- [ ] Tela de seleção de usuário
+- [x] Tela inicial, cadastro (conta, dados e saúde) e login com senha
+- [x] Medicamentos do paciente: listar, adicionar (busca no catálogo), editar dose e horários, e remover
+- [x] Tela de alertas com o Índice de Segurança explicado
+- [x] Simulação antes de adicionar (D1) na tela de adicionar medicamento
+- [x] Tela de perfil: foto, nome, idade, peso, 20 condições e 12 alergias, letras maiores (os alertas são recalculados ao salvar)
+- [x] Mapa "Perto de você": farmácias, UBS e hospitais do CNES, com cartão de horário, telefone e rota
+- [x] Registro de doses do dia
+- [x] Painel do farmacêutico (D2), só com os pacientes do farmacêutico logado
+- [x] Acompanhamento do paciente: simulador "E se?", alternativas (D3), intervenções e evolução do índice
+- [x] Perfil profissional do farmacêutico (foto, CRF, contato, apresentação, troca de senha) com prévia de como os pacientes o veem
+- [x] Aviso ao paciente quando o farmacêutico muda o tratamento ou deixa orientação, com confirmação de leitura
 
 **Fase 4 — Entrega**
 - [ ] Relatório da disciplina e roteiro de demonstração
-- [ ] (Opcional) Login com senha e publicação online
+- [x] Login com senha
+- [x] Modo escuro em todas as telas
+- [ ] (Opcional) Publicação online
 
 ---
 

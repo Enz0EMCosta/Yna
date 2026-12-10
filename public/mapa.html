@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<script src="/js/tema.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YNA · Perto de você</title>
+<link rel="icon" type="image/png" href="/assets/logo-yna.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/css/yna.css">
+<style>
+:root{--t-farmacia:#7b3f87;--t-ubs:#1f8a62;--t-hospital:#c0392b;--t-urgencia:#d35400;--t-clinica:#5b6b8c}
+:root[data-theme=dark]{--t-farmacia:#c58bd0;--t-ubs:#4cc196;--t-hospital:#ff7a6b;--t-urgencia:#ffa45c;--t-clinica:#97a7c8}
+.barra-topo{display:flex;align-items:center;gap:6px;padding:12px 12px 8px}
+.barra-topo h1{font-size:18px;flex:1}
+.barra-topo .tema-botao{margin-right:8px;width:40px;height:40px}
+
+.mapa-area{flex:1;min-height:0;display:flex;flex-direction:column}
+#mapa{height:40svh;flex:none;background:var(--lilas-3);z-index:1}
+.painel-lateral{flex:1;min-height:0;overflow-y:auto;background:var(--sup);border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:2;padding:8px 18px 24px;box-shadow:0 -10px 30px -18px rgba(46,16,51,.45)}
+.painel-lateral::before{content:'';display:block;width:40px;height:4px;border-radius:9px;background:var(--borda);margin:4px auto 12px}
+
+/* busca e filtros */
+.procura{display:flex;gap:8px}
+.procura .campo-busca{position:relative;flex:1}
+.procura .campo-busca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--suave);pointer-events:none}
+.procura input{padding-left:42px;height:48px;border-radius:14px;font-size:15px}
+.procura .icone{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--borda);background:var(--sup);color:var(--roxo);transition:border-color .2s,background .2s,transform .2s}
+.procura .icone:hover{border-color:var(--lilas);background:var(--lilas-3)}
+.procura .icone.buscando svg{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.sugestoes{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.sugestoes button{width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--borda);background:var(--sup);color:var(--ink);font:500 14px var(--b);cursor:pointer;line-height:1.35}
+.sugestoes button:hover{border-color:var(--lilas);background:var(--lilas-3)}
+.onde{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 10px;font-size:13px;color:var(--suave)}
+.onde b{color:var(--ink);font-weight:600}
+.onde select{height:34px;width:auto;padding:0 28px 0 10px;border-radius:10px;font-size:13px}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.filtros .chip span{min-height:38px;padding:0 14px;font-size:14px;white-space:nowrap}
+.filtros .chip i{width:9px;height:9px;border-radius:50%;background:var(--cor,var(--roxo));flex:none}
+.filtros .chip input:checked+span i{background:#fff}
+.filtros .chip small{font-size:12px;opacity:.75}
+
+/* lista */
+.lista{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:2px}
+.lugar{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:14px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:background .2s,transform .2s}
+.lugar:hover,.lugar.ativo{background:var(--lilas-3)}
+.lugar:hover{transform:translateX(2px)}
+.bolha{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--cor) 14%,transparent);color:var(--cor)}
+.bolha svg{width:22px;height:22px}
+.lugar b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.lugar small{display:block;font-size:13px;color:var(--suave);margin-top:1px}
+.st{font-size:13px;font-weight:600;margin-top:2px;display:block}
+.st.aberto{color:var(--ok)}
+.st.fechado{color:var(--erro)}
+.st.neutro{color:var(--suave);font-weight:500}
+.estado{padding:28px 12px;text-align:center;color:var(--suave);font-size:14px;line-height:1.5}
+.estado .giro{width:30px;height:30px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--lilas-3);border-top-color:var(--acao);animation:gira .9s linear infinite}
+.fonte{font-size:12px;color:var(--suave);line-height:1.5;margin-top:16px;padding-top:12px;border-top:1px solid var(--borda)}
+
+/* cartão do local (estilo Google Maps) */
+.detalhe{animation:entraDet .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes entraDet{from{opacity:0;transform:translateY(14px)}}
+.voltar{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 8px;margin-left:-8px;border:0;border-radius:10px;background:none;color:var(--roxo);font:600 14px var(--b);cursor:pointer}
+.voltar:hover{background:var(--lilas-3)}
+.voltar svg{width:18px;height:18px}
+.det-tipo{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--cor) 14%,transparent);color:var(--cor)}
+.det-tipo svg{width:14px;height:14px}
+.detalhe h2{font-size:22px;line-height:1.25;margin-top:8px}
+.det-sub{font-size:14px;color:var(--suave);margin-top:4px}
+.det-status{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:600}
+.det-status i{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}
+.det-status.aberto{color:var(--ok)}
+.det-status.aberto i{animation:pulsa 1.8s ease-in-out infinite}
+.det-status.fechado{color:var(--erro)}
+.det-status.neutro{color:var(--suave)}
+@keyframes pulsa{50%{box-shadow:0 0 0 8px color-mix(in srgb,currentColor 0%,transparent)}}
+.det-acoes{display:flex;gap:18px;margin:18px 0 6px;padding-bottom:16px;border-bottom:1px solid var(--borda)}
+.det-acoes a,.det-acoes button{display:grid;justify-items:center;gap:6px;border:0;background:none;color:var(--roxo);font:600 12.5px var(--b);text-decoration:none;cursor:pointer}
+.det-acoes span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--borda);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s}
+.det-acoes .prim span{background:var(--acao);border-color:var(--acao);color:#fff}
+.det-acoes a:hover span,.det-acoes button:hover span{transform:translateY(-3px)}
+.det-acoes svg{width:21px;height:21px}
+.det-info{list-style:none;padding:0;margin:0}
+.det-info li{display:grid;grid-template-columns:24px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--borda);font-size:14.5px;line-height:1.45}
+.det-info li:last-child{border-bottom:0}
+.det-info svg{width:20px;height:20px;color:var(--roxo);margin-top:1px}
+.det-info small{display:block;font-size:12.5px;color:var(--suave);margin-top:2px}
+.det-info a{color:var(--roxo);font-weight:600}
+.semana{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin-top:6px;font-size:13.5px}
+.semana .hoje{font-weight:700;color:var(--ink)}
+.semana span{color:var(--suave)}
+.semana span.hoje{color:var(--ink)}
+
+/* pinos */
+.pino{position:relative;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--cor);border:2.5px solid #fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.6);display:grid;place-items:center;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.pino svg{width:17px;height:17px;transform:rotate(45deg);color:#fff}
+.leaflet-marker-icon:hover .pino{transform:rotate(-45deg) scale(1.12)}
+.pino.ativo{transform:rotate(-45deg) scale(1.3);box-shadow:0 0 0 6px color-mix(in srgb,var(--cor) 30%,transparent),0 10px 18px -6px rgba(0,0,0,.6)}
+.marcador-entra{animation:cai .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes cai{from{opacity:0;translate:0 -14px}}
+.voce{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 0 rgba(59,130,246,.5);animation:voce 2s infinite}
+@keyframes voce{70%{box-shadow:0 0 0 16px rgba(59,130,246,0)}100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}}
+.leaflet-container{font-family:var(--b)}
+/* mapa nos tons da Yna: as peças viram cinza e recebem a cor lilás/ameixa da marca */
+.pecas-mapa{filter:grayscale(1) sepia(.55) hue-rotate(245deg) saturate(1.5) brightness(1.03) contrast(.9)}
+:root[data-theme=dark] .pecas-mapa{filter:grayscale(1) invert(.92) sepia(.8) hue-rotate(250deg) saturate(1.3) brightness(.62) contrast(1.15)}
+.leaflet-container{background:#f3e9f4}
+:root[data-theme=dark] .leaflet-container{background:#1a1120}
+.leaflet-control-zoom a{background:var(--sup)!important;color:var(--ink)!important;border-color:var(--borda)!important}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--sup) 85%,transparent)!important;color:var(--suave)!important}
+.leaflet-control-attribution a{color:var(--roxo)!important}
+.leaflet-tooltip.nome-pino{background:var(--ink);color:var(--sup);border:0;border-radius:8px;font:600 12.5px var(--b);padding:5px 9px;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.leaflet-tooltip.nome-pino::before{border-top-color:var(--ink)}
+@media(max-width:899px){.leaflet-bottom{bottom:18px}}
+@media(prefers-reduced-motion:reduce){.marcador-entra,.detalhe,.voce,.det-status.aberto i{animation:none}}
+
+/* computador */
+@media(min-width:900px){
+  .mapa-area{display:grid;grid-template-columns:420px minmax(0,1fr)}
+  #mapa{height:auto;grid-column:2;grid-row:1}
+  .painel-lateral{grid-column:1;grid-row:1;margin:0;border-radius:0;padding:22px 22px 28px;border-right:1px solid var(--borda);box-shadow:none}
+  .painel-lateral::before{display:none}
+  .titulo-desk{font-size:26px}
+  .titulo-desk+p{font-size:14px;color:var(--suave);margin:4px 0 16px}
+}
+</style>
+<link rel="stylesheet" href="/css/efeitos.css">
+<link rel="stylesheet" href="/css/tema.css">
+<script src="/js/efeitos.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topo-desk">
+    <a href="/app"><img src="/assets/logo-yna.png" alt="YNA"></a>
+    <nav aria-label="Principal"><a href="/app">Início</a><a href="/alertas">Segurança do tratamento</a><a href="/mapa" aria-current="page">Perto de você</a></nav>
+    <div class="usuario"><b id="nome-desk"></b><button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button><a class="avatar" id="avatar-desk" href="/perfil" aria-label="Meu perfil" title="Meu perfil"></a></div>
+  </header>
+  <header class="barra-topo so-mobile">
+    <a class="icone" href="/app" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </a>
+    <h1>Perto de você</h1>
+    <button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+  </header>
+
+  <div class="mapa-area">
+    <div id="mapa" role="region" aria-label="Mapa de farmácias, postos e hospitais"></div>
+    <aside class="painel-lateral" id="painel">
+      <div id="vista-lista">
+        <h1 class="so-desk titulo-desk">Perto de você</h1>
+        <p class="so-desk">Farmácias, postos de saúde (UBS) e hospitais do cadastro nacional.</p>
+        <form class="procura" id="procura" role="search">
+          <div class="campo-busca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="endereco" type="search" placeholder="Endereço, bairro ou CEP" autocomplete="off" aria-label="Buscar endereço ou CEP">
+          </div>
+          <button class="icone" type="button" id="minha-loc" aria-label="Usar minha localização" title="Usar minha localização">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+          </button>
+        </form>
+        <ul class="sugestoes" id="sugestoes"></ul>
+        <div class="onde">
+          <span id="onde">Localizando…</span>
+          <select id="raio" aria-label="Distância máxima">
+            <option value="1000">até 1 km</option>
+            <option value="3000" selected>até 3 km</option>
+            <option value="5000">até 5 km</option>
+            <option value="10000">até 10 km</option>
+          </select>
+        </div>
+        <div class="filtros chips" id="filtros" role="radiogroup" aria-label="Tipo de local"></div>
+        <ul class="lista" id="lista"><li class="estado"><div class="giro"></div>Procurando locais perto de você…</li></ul>
+        <p class="fonte">Dados do <b>CNES · Ministério da Saúde</b> (dados abertos) e mapa © Esri e OpenStreetMap. O horário vem do turno informado ao CNES e é aproximado: confirme por telefone antes de ir. Sua localização não é salva.</p>
+      </div>
+      <div id="vista-detalhe" hidden></div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module">
+import { api, esc, toast } from '/js/api.js';
+import { pintarAvatar, textoGrande } from '/js/conta.js';
+
+const $ = (id) => document.getElementById(id);
+const ARACAJU = { lat: -10.9472, lon: -37.0731, nome: 'Centro de Aracaju' };
+const S = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TIPOS = {
+  farmacia: { nome: 'Farmácia', plural: 'Farmácias', cor: 'var(--t-farmacia)', icone: S('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M12 10.5v6M9 13.5h6"/>') },
+  ubs: { nome: 'UBS / Posto de saúde', plural: 'UBS e postos', cor: 'var(--t-ubs)', icone: S('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 12v5M9.5 14.5h5"/>') },
+  hospital: { nome: 'Hospital', plural: 'Hospitais', cor: 'var(--t-hospital)', icone: S('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/>') },
+  urgencia: { nome: 'Urgência / Pronto atendimento', plural: 'Urgência', cor: 'var(--t-urgencia)', icone: S('<path d="M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6 17 7"/><path d="M6 20v-6a6 6 0 0 1 12 0v6"/><path d="M4 20h16"/>') },
+  clinica: { nome: 'Clínica', plural: 'Clínicas', cor: 'var(--t-clinica)', icone: S('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><path d="M12 7v5M9.5 9.5h5"/>') },
+};
+const I = {
+  rota: S('<path d="M3 11 21 3l-8 18-2-8-8-2Z"/>'),
+  fone: S('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+  copiar: S('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
+  relogio: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  pino: S('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  sus: S('<path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/>'),
+  id: S('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10M7 16h6"/>'),
+  voltar: S('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+};
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+const hh = (min) => { const h = Math.floor(min / 60) % 24, m = min % 60; return m ? `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}` : `${String(h).padStart(2, '0')}h`; };
+const dist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`);
+
+/** Situação agora a partir do turno do CNES (o CNES não informa dias; UBS costuma fechar no fim de semana). */
+function situacao(l, agora = new Date()) {
+  const t = l.turno;
+  if (t.codigo === '24h') return { cls: 'aberto', curto: 'Aberto 24 horas', longo: 'Aberto 24 horas' };
+  if (!t.faixas) return { cls: 'neutro', curto: 'Horário não informado', longo: 'Horário não informado' };
+  const [ini, fim] = t.faixas[0];
+  const min = agora.getHours() * 60 + agora.getMinutes();
+  if (l.tipo === 'ubs' && [0, 6].includes(agora.getDay())) return { cls: 'fechado', curto: 'Fechado no fim de semana', longo: 'Fechado agora · abre segunda às ' + hh(ini) };
+  if (min >= ini && min < fim) return { cls: 'aberto', curto: `Aberto · fecha às ${hh(fim)}`, longo: `Aberto agora · fecha às ${hh(fim)}` };
+  return { cls: 'fechado', curto: `Fechado · abre às ${hh(ini)}`, longo: `Fechado agora · abre às ${hh(ini)}` };
+}
+function semana(l) {
+  const hoje = new Date().getDay(), t = l.turno;
+  const faixa = t.codigo === '24h' ? 'Aberto 24 horas' : t.faixas ? `${hh(t.faixas[0][0])} – ${hh(t.faixas[0][1])}` : 'Não informado';
+  return [1, 2, 3, 4, 5, 6, 0].map((d) => {
+    const fds = d === 0 || d === 6;
+    const txt = l.tipo === 'ubs' && fds && t.codigo !== '24h' ? 'Fechado' : faixa;
+    const c = d === hoje ? ' class="hoje"' : '';
+    return `<span${c}>${DIAS[d]}</span><span${c}>${txt}</span>`;
+  }).join('');
+}
+
+// ---------- mapa ----------
+const mapa = L.map('mapa', { zoomControl: false, attributionControl: true }).setView([ARACAJU.lat, ARACAJU.lon], 14);
+L.control.zoom({ position: 'bottomright' }).addTo(mapa);
+mapa.attributionControl.setPrefix(false);
+// Mapa base: Esri World Street Map (público, sem chave). No modo noite as peças recebem um filtro escuro em CSS.
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, className: 'pecas-mapa',
+  attribution: 'Mapa © <a href="https://www.esri.com">Esri</a>, HERE, Garmin, © OpenStreetMap · Locais: CNES/Ministério da Saúde',
+}).addTo(mapa);
+addEventListener('resize', () => mapa.invalidateSize());
+
+let centro = ARACAJU, locais = [], filtro = 'todos', selecionado = null;
+const marcadores = new Map();
+const grupo = L.layerGroup().addTo(mapa);
+let voce = null, circulo = null;
+
+function pinoIcone(l, ativo) {
+  const t = TIPOS[l.tipo] || TIPOS.clinica;
+  return L.divIcon({ className: 'marcador-entra', html: `<div class="pino${ativo ? ' ativo' : ''}" style="--cor:${t.cor}">${t.icone}</div>`, iconSize: [34, 34], iconAnchor: [17, 40], tooltipAnchor: [0, -40] });
+}
+
+function desenharMapa() {
+  grupo.clearLayers();
+  marcadores.clear();
+  for (const l of visiveis()) {
+    const m = L.marker([l.lat, l.lon], { icon: pinoIcone(l, selecionado?.id === l.id), title: l.nome, riseOnHover: true, keyboard: true })
+      .bindTooltip(esc(l.nome), { direction: 'top', className: 'nome-pino' })
+      .on('click', () => selecionar(l, false));
+    m.addTo(grupo);
+    marcadores.set(l.id, m);
+  }
+}
+
+// ---------- lista ----------
+const visiveis = () => (filtro === 'todos' ? locais : locais.filter((l) => l.tipo === filtro));
+function desenharFiltros() {
+  const cont = { todos: locais.length };
+  for (const l of locais) cont[l.tipo] = (cont[l.tipo] || 0) + 1;
+  const ops = [['todos', 'Todos', 'var(--roxo)'], ...Object.entries(TIPOS).filter(([k]) => cont[k]).map(([k, t]) => [k, t.plural, t.cor])];
+  $('filtros').innerHTML = ops.map(([k, nome, cor]) =>
+    `<label class="chip" style="--cor:${cor}"><input type="radio" name="filtro" value="${k}"${filtro === k ? ' checked' : ''}><span>${k === 'todos' ? '' : '<i></i>'}${esc(nome)} <small>${cont[k] || 0}</small></span></label>`).join('');
+}
+function desenharLista() {
+  const l = visiveis();
+  $('lista').innerHTML = l.length
+    ? l.map((x) => {
+      const t = TIPOS[x.tipo] || TIPOS.clinica, s = situacao(x);
+      return `<li><button type="button" class="lugar${selecionado?.id === x.id ? ' ativo' : ''}" data-id="${esc(x.id)}" style="--cor:${t.cor}">
+        <span class="bolha">${t.icone}</span>
+        <span><b>${esc(x.nome)}</b><small>${esc(t.nome)} · ${dist(x.distancia_m)}${x.sus ? ' · SUS' : ''}</small><span class="st ${s.cls}">${esc(s.curto)}</span></span>
+      </button></li>`;
+    }).join('')
+    : `<li class="estado">Nenhum local desse tipo até ${dist(Number($('raio').value))}. Tente aumentar a distância.</li>`;
+}
+$('filtros').addEventListener('change', (e) => { filtro = e.target.value; desenharLista(); desenharMapa(); });
+$('lista').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-id]');
+  if (b) selecionar(locais.find((l) => l.id === b.dataset.id), true);
+});
+
+// ---------- cartão do local ----------
+function selecionar(l, voar) {
+  if (!l) return;
+  const anterior = selecionado;
+  selecionado = l;
+  if (anterior) marcadores.get(anterior.id)?.setIcon(pinoIcone(anterior, false));
+  marcadores.get(l.id)?.setIcon(pinoIcone(l, true));
+  if (voar || !mapa.getBounds().pad(-0.15).contains([l.lat, l.lon])) mapa.flyTo([l.lat, l.lon], Math.max(mapa.getZoom(), 16), { duration: 0.8 });
+  const t = TIPOS[l.tipo] || TIPOS.clinica, s = situacao(l);
+  const rota = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}`;
+  const atualizado = l.atualizado ? new Date(`${l.atualizado}T12:00`).toLocaleDateString('pt-BR') : null;
+  $('vista-detalhe').innerHTML = `<article class="detalhe" style="--cor:${t.cor}" aria-labelledby="det-nome">
+    <button type="button" class="voltar" id="voltar">${I.voltar} Todos os locais</button>
+    <div><span class="det-tipo">${t.icone}${esc(t.nome)}</span></div>
+    <h2 id="det-nome">${esc(l.nome)}</h2>
+    <p class="det-sub">${dist(l.distancia_m)} de ${esc(centro.curto || 'você')}</p>
+    <p class="det-status ${s.cls}"><i></i>${esc(s.longo)}</p>
+    <div class="det-acoes">
+      <a class="prim" href="${rota}" target="_blank" rel="noopener"><span>${I.rota}</span>Como chegar</a>
+      ${l.telefone ? `<a href="tel:${esc(l.telefone.replace(/[^\d+]/g, ''))}"><span>${I.fone}</span>Ligar</a>` : ''}
+      <button type="button" id="copiar"><span>${I.copiar}</span>Copiar endereço</button>
+    </div>
+    <ul class="det-info">
+      <li>${I.relogio}<div><b>${esc(l.turno.texto)}</b><div class="semana">${semana(l)}</div><small>Horário aproximado, a partir do turno informado ao CNES. Pode mudar em feriados: confirme antes de ir.</small></div></li>
+      <li>${I.pino}<div>${esc(l.endereco || 'Endereço não informado')}${l.cep ? `<small>CEP ${esc(l.cep)}</small>` : ''}</div></li>
+      ${l.telefone ? `<li>${I.fone}<div><a href="tel:${esc(l.telefone.replace(/[^\d+]/g, ''))}">${esc(l.telefone)}</a></div></li>` : ''}
+      <li>${I.sus}<div>${l.sus ? 'Atende pelo SUS' : 'Não informa atendimento pelo SUS'}</div></li>
+      <li>${I.id}<div>CNES ${esc(l.cnes)}${atualizado ? `<small>Cadastro atualizado em ${esc(atualizado)}</small>` : ''}</div></li>
+    </ul>
+  </article>`;
+  $('vista-lista').hidden = true;
+  $('vista-detalhe').hidden = false;
+  $('painel').scrollTop = 0;
+  $('voltar').addEventListener('click', fecharDetalhe);
+  $('copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(`${l.nome} – ${l.endereco}${l.cep ? `, CEP ${l.cep}` : ''}`); toast('Endereço copiado.'); } catch { toast('Não foi possível copiar.'); }
+  });
+  $('voltar').focus({ preventScroll: true });
+}
+function fecharDetalhe() {
+  const era = selecionado;
+  selecionado = null;
+  if (era) marcadores.get(era.id)?.setIcon(pinoIcone(era, false));
+  $('vista-detalhe').hidden = true;
+  $('vista-lista').hidden = false;
+  desenharLista();
+  document.querySelector(`.lugar[data-id="${CSS.escape(era?.id || '')}"]`)?.focus();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && selecionado) fecharDetalhe(); });
+
+// ---------- carregar locais ----------
+let pedido = 0;
+async function carregar(c) {
+  centro = c;
+  const raio = Number($('raio').value);
+  const meu = ++pedido;
+  if (selecionado) fecharDetalhe();
+  $('onde').innerHTML = `Perto de <b>${esc(c.curto || c.nome)}</b>`;
+  $('lista').innerHTML = '<li class="estado"><div class="giro"></div>Consultando o cadastro nacional de saúde (CNES)…<br><small>Numa cidade nova, a primeira busca pode levar até um minuto.</small></li>';
+  if (voce) voce.remove();
+  if (circulo) circulo.remove();
+  voce = L.marker([c.lat, c.lon], { icon: L.divIcon({ className: '', html: '<div class="voce"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, keyboard: false }).addTo(mapa);
+  circulo = L.circle([c.lat, c.lon], { radius: raio, color: '#8d4f96', weight: 1.5, dashArray: '6 6', fillColor: '#8d4f96', fillOpacity: 0.05, interactive: false }).addTo(mapa);
+  mapa.flyToBounds(circulo.getBounds(), { duration: 0.8, padding: [10, 10] });
+  try {
+    const r = await api(`/locais?lat=${c.lat}&lon=${c.lon}&raio=${raio}`);
+    if (meu !== pedido) return;
+    locais = r.locais;
+    if (filtro !== 'todos' && !locais.some((l) => l.tipo === filtro)) filtro = 'todos';
+    $('onde').innerHTML = `<span><b>${locais.length}</b> ${locais.length === 1 ? 'local' : 'locais'} perto de <b>${esc(c.curto || c.nome)}</b></span>`;
+    desenharFiltros(); desenharLista(); desenharMapa();
+  } catch (err) {
+    if (meu !== pedido) return;
+    $('lista').innerHTML = `<li class="estado">${esc(err.message)}<br><button class="btn sec" type="button" id="tentar" style="margin-top:12px;height:44px">Tentar de novo</button></li>`;
+    $('tentar').addEventListener('click', () => carregar(c));
+  }
+}
+$('raio').addEventListener('change', () => carregar(centro));
+
+// ---------- localização e busca ----------
+function minhaLocalizacao(silencioso) {
+  if (!navigator.geolocation) { if (!silencioso) toast('Seu navegador não informa a localização.'); return carregar(ARACAJU); }
+  $('minha-loc').classList.add('buscando');
+  navigator.geolocation.getCurrentPosition(
+    (p) => { $('minha-loc').classList.remove('buscando'); carregar({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), curto: 'você' }); },
+    () => {
+      $('minha-loc').classList.remove('buscando');
+      if (!silencioso) toast('Não consegui sua localização. Mostrando o centro de Aracaju; busque um endereço ou CEP.');
+      carregar(ARACAJU);
+    },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 },
+  );
+}
+$('minha-loc').addEventListener('click', () => minhaLocalizacao(false));
+$('procura').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = $('endereco').value.trim();
+  if (q.length < 3) return $('endereco').focus();
+  $('sugestoes').innerHTML = '<li class="estado" style="padding:10px">Procurando endereço…</li>';
+  try {
+    const r = await api(`/geocodificar?q=${encodeURIComponent(q)}`);
+    if (!r.length) { $('sugestoes').innerHTML = '<li class="estado" style="padding:10px">Endereço não encontrado. Tente rua e cidade, ou um CEP.</li>'; return; }
+    if (r.length === 1) return escolherEndereco(r[0]);
+    $('sugestoes').innerHTML = r.map((x, i) => `<li><button type="button" data-i="${i}">${esc(x.nome)}</button></li>`).join('');
+    $('sugestoes').onclick = (ev) => { const b = ev.target.closest('[data-i]'); if (b) escolherEndereco(r[b.dataset.i]); };
+  } catch (err) { $('sugestoes').innerHTML = `<li class="estado" style="padding:10px">${esc(err.message)}</li>`; }
+});
+function escolherEndereco(x) {
+  $('sugestoes').innerHTML = '';
+  $('endereco').value = x.nome.split(',').slice(0, 2).join(',');
+  carregar({ lat: x.lat, lon: x.lon, nome: x.nome, curto: x.nome.split(',')[0] });
+}
+
+// ---------- início ----------
+api('/eu').then(async (eu) => {
+  if (eu.papel === 'farmaceutico') return;
+  const perfil = await api(`/pacientes/${eu.paciente_id}`);
+  pintarAvatar($('avatar-desk'), perfil);
+  $('nome-desk').textContent = perfil.nome;
+  textoGrande(perfil.limitacao_visual);
+}).catch(() => {});
+minhaLocalizacao(true);
+</script>
+</body>
+</html>

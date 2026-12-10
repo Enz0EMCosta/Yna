@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<script src="/js/tema.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YNA · Meus medicamentos</title>
+<link rel="icon" type="image/png" href="/assets/logo-yna.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/yna.css">
+<style>
+/* cabeçalho roxo */
+.cab{background:var(--marca);color:var(--branco);padding:16px 20px 22px;border-radius:0 0 28px 28px;position:relative}
+.cab__linha{display:flex;align-items:center;justify-content:space-between}
+.cab__linha img{height:26px}
+.cab__acoes{display:flex;align-items:center;gap:6px}
+.cab h1{color:var(--branco);font-size:26px;margin-top:14px}
+.cab .data{color:rgba(255,255,255,.7);font-size:14px;margin-top:2px;text-transform:none}
+.cab .icone{color:var(--branco)}
+.cab .icone:hover{background:rgba(255,255,255,.12)}
+.yna-msg{display:flex;gap:12px;align-items:center;margin-top:18px;background:rgba(255,255,255,.1);border-radius:18px;padding:10px 14px 10px 10px}
+.yna-msg .foto{flex:none;width:48px;height:48px;border-radius:50%;background:var(--lilas-3);overflow:hidden;position:relative}
+.yna-msg .foto img{position:absolute;left:50%;top:3px;width:120%;transform:translateX(-50%)}
+.yna-msg p{font-size:14px;line-height:1.45;color:rgba(255,255,255,.92)}
+.demo{margin:14px 20px 0;padding:10px 14px;border-radius:12px;background:var(--lilas-3);color:var(--roxo);font-size:13px;line-height:1.45}
+
+.secao{padding:22px 20px 0}
+.secao__cab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.secao h2{font-size:19px}
+.contador{font-size:14px;color:var(--suave);white-space:nowrap}
+.barra{height:6px;border-radius:9px;background:var(--lilas-3);overflow:hidden;margin-bottom:6px}
+.barra i{display:block;height:100%;background:var(--acao);border-radius:inherit;transition:width .4s}
+
+/* doses de hoje */
+.doses{list-style:none;padding:0;display:grid;gap:8px}
+.dose{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:10px 10px 10px 14px;border:1.5px solid var(--borda);border-radius:16px;transition:background .2s,border-color .2s}
+.dose__hora{font:700 17px var(--t);color:var(--roxo);white-space:nowrap}
+.dose__nome{font-weight:600;font-size:15px;line-height:1.3}
+.dose__info{font-size:13px;color:var(--suave)}
+.tomei{height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--roxo);background:var(--sup);color:var(--roxo);font:600 14px var(--b);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tomei:hover{background:var(--lilas-3)}
+.tomei svg{width:16px;height:16px}
+.dose.ok{background:var(--ok-bg);border-color:transparent}
+.dose.ok .dose__hora{color:var(--ok)}
+.dose.ok .tomei{border-color:transparent;background:none;color:var(--ok)}
+
+/* medicamentos */
+.meds{list-style:none;padding:0;display:grid;gap:10px}
+.med{padding:14px 14px 14px 16px;border-radius:16px;background:var(--lilas-3);display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+.med__nome{font-weight:600;font-size:16px}
+.med__apr{font-size:13px;color:var(--suave)}
+.med__poso{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.med__poso .tag{background:var(--sup)}
+.med__botoes{grid-row:1/3;grid-column:2;display:flex;gap:2px;align-self:start}
+.med__botoes .icone{color:var(--suave)}
+.med__botoes .icone:hover{color:var(--roxo)}
+.confirma{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.confirma span{flex:1}
+.confirma button{height:40px;padding:0 14px;border-radius:10px;border:0;font:600 14px var(--b);cursor:pointer}
+.confirma .sim{background:var(--erro);color:var(--branco)}
+.confirma .nao{background:var(--sup);color:var(--ink)}
+
+.vazio{padding:20px;border:1.5px dashed var(--borda);border-radius:16px;text-align:center;color:var(--suave);font-size:15px}
+.acoes{padding:16px 20px 20px;background:linear-gradient(transparent,var(--sup) 30%)}
+.carregando{padding:40px 20px;text-align:center;color:var(--suave)}
+.toast{bottom:92px}
+
+/* folhas */
+.folha h2{font-size:22px}
+.folha .sub{margin-top:2px}
+.cab__acoes .icone{width:44px;height:44px}
+.avatar-mini{padding:0;overflow:hidden;border-radius:50%}
+.avatar-mini img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7)}
+.busca{position:relative;margin-top:16px}
+.busca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--suave);pointer-events:none}
+.busca input{padding-left:44px}
+.resultados{list-style:none;padding:0;margin-top:10px;display:grid;gap:6px}
+.resultados button{width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--borda);background:var(--sup);cursor:pointer;font:inherit;color:inherit}
+.resultados button:hover{border-color:var(--lilas);background:var(--lilas-3)}
+.resultados b{display:block;font-weight:600;font-size:15px}
+.resultados small{font-size:13px;color:var(--suave)}
+.escolhido{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--lilas-3);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.escolhido b{display:block}
+.escolhido small{color:var(--suave);font-size:13px}
+.escolhido button{flex:none;border:0;background:none;color:var(--roxo);font:600 14px var(--b);cursor:pointer;padding:10px;border-radius:10px}
+.form-rx{display:grid;gap:16px;margin-top:18px}
+/* horários */
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--lilas-3)}
+.modo label{position:relative}
+.modo input{position:absolute;opacity:0;width:1px;height:1px}
+.modo span{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:10px;font:600 14px var(--b);color:var(--suave);cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.modo span svg{width:18px;height:18px}
+.modo input:checked+span{background:var(--sup);color:var(--roxo);box-shadow:0 4px 12px -6px rgba(46,16,51,.45)}
+.modo input:focus-visible+span{outline:2px solid var(--roxo-3);outline-offset:2px}
+.atalhos{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.atalhos::-webkit-scrollbar{display:none}
+@media(min-width:900px){.atalhos{flex-wrap:wrap;overflow:visible}}
+.atalho{flex:none;display:grid;gap:1px;text-align:left;padding:9px 14px;border-radius:14px;border:1.5px solid var(--borda);background:var(--sup);color:var(--ink);font:600 14px var(--b);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.atalho small{font:500 12px var(--b);color:var(--suave)}
+.atalho:hover{border-color:var(--lilas);transform:translateY(-1px)}
+.atalho[aria-pressed=true]{border-color:var(--acao);background:var(--lilas-3)}
+.atalho[aria-pressed=true] small{color:var(--roxo)}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.horas .chip span{justify-content:center;padding:0 8px;font-variant-numeric:tabular-nums}
+.hora-outra{display:flex;gap:8px;align-items:center}
+.hora-outra input{height:44px;border-radius:12px;font-size:15px;flex:1;min-width:0}
+.hora-outra .btn{width:auto;height:44px;padding:0 16px;border-radius:12px;font-size:15px;flex:none}
+.resumo-horas{font-size:14px;color:var(--suave);line-height:1.45}
+.resumo-horas b{color:var(--roxo);font-weight:600}
+
+/* SAD: card do índice */
+.seguranca{display:flex;gap:14px;align-items:center;margin:16px 20px 0;padding:14px 16px;border-radius:18px;border:1.5px solid var(--borda);text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+.seguranca:hover{border-color:var(--lilas);background:var(--lilas-3)}
+.seguranca__txt{flex:1}
+.seguranca__txt b{display:block;font:700 16px var(--t)}
+.seguranca__txt span{font-size:14px;color:var(--suave)}
+.seguranca__sev{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seguranca .seta{color:var(--suave);width:20px;height:20px;flex:none}
+.med__alerta{grid-column:1/-1;margin-top:8px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--suave);text-decoration:none}
+.med__alerta:hover span:last-child{text-decoration:underline}
+
+/* SAD: resultado da simulação (D1) */
+.decisao{margin-top:16px;padding:16px;border-radius:16px;display:flex;gap:12px;align-items:flex-start}
+.decisao svg{flex:none;width:26px;height:26px;margin-top:1px}
+.decisao b{display:block;font:700 18px/1.25 var(--t)}
+.decisao p{font-size:14px;margin-top:2px;line-height:1.45}
+.decisao.liberar{background:var(--ok-bg);color:var(--ok)}
+.decisao.liberar_com_alerta{background:var(--s-mod-bg);color:var(--s-mod)}
+.decisao.liberar_com_alerta.grave{background:var(--s-grave-bg);color:var(--s-grave)}
+.decisao.nao_iniciar{background:var(--s-contra-bg);color:var(--s-contra)}
+.efeito{margin-top:12px;font-size:14px;color:var(--suave)}
+.efeito b{font:700 18px var(--t);color:var(--ink)}
+.resultado-sim .alertas{margin-top:14px}
+.resultado-sim .botoes{display:grid;gap:10px;margin-top:18px}
+.resultado-sim .check{margin-top:14px}
+.opcoes{margin-top:16px;padding:14px;border-radius:16px;background:var(--lilas-3)}
+.opcoes h3{font-size:15px}
+.opcoes>p{font-size:13px;color:var(--suave);margin-top:2px;line-height:1.4}
+.opcoes ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.opcoes button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid transparent;background:var(--sup);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.opcoes button:hover{border-color:var(--lilas);transform:translateX(2px)}
+.opcoes b{display:block;font-size:14.5px}
+.opcoes small{display:block;font-size:12.5px;color:var(--suave)}
+.opcoes .nota-op{font:700 15px var(--t);color:var(--ok);white-space:nowrap}
+
+/* avisos da farmacêutica (intervenções que o paciente ainda não viu) */
+.avisos{display:grid;gap:14px;padding:18px 20px 0}
+.aviso-caixa{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s cubic-bezier(.65,0,.35,1),opacity .35s,margin .5s}
+.aviso-caixa.saindo{grid-template-rows:0fr;opacity:0;margin-top:-14px}
+.aviso-caixa>*{min-height:0;overflow:hidden}
+.aviso-iv{overflow:hidden;border:1.5px solid var(--lilas);border-radius:22px;background:var(--sup);box-shadow:0 18px 40px -28px rgba(68,27,75,.55);animation:aviso-entra .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0) * .12s)}
+@keyframes aviso-entra{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.aviso-iv__faixa{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:linear-gradient(100deg,var(--marca),var(--marca-2));color:#fff;font-size:13px}
+.aviso-iv__selo{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.01em}
+.aviso-iv__selo svg{width:16px;height:16px;animation:aviso-brilho 2.4s ease-in-out 3}
+@keyframes aviso-brilho{50%{transform:rotate(18deg) scale(1.2)}}
+.aviso-iv__faixa time{color:rgba(255,255,255,.75);white-space:nowrap}
+.aviso-iv__grade{display:grid;gap:16px;padding:18px}
+.aviso-iv__o-que{display:grid;gap:14px}
+.aviso-iv__cab{display:flex;gap:14px;align-items:center}
+.aviso-iv__foto{position:relative;flex:none}
+.aviso-iv__foto .foto-pessoa{width:56px;height:56px;font-size:18px;box-shadow:0 0 0 3px var(--sup),0 0 0 5px var(--lilas)}
+.aviso-iv__foto::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--lilas);animation:aviso-pulso 2s ease-out 3 .8s both;pointer-events:none}
+@keyframes aviso-pulso{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.aviso-iv__foto .marca-iv{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 3px var(--sup)}
+.aviso-iv__foto .marca-iv svg{width:13px;height:13px}
+.marca-iv.sai{background:var(--s-contra)} .marca-iv.troca,.marca-iv.ajuste{background:var(--roxo-3)} .marca-iv.add{background:var(--ok)} .marca-iv.nota{background:var(--roxo)}
+.aviso-iv h2{font:700 19px/1.3 var(--t);color:var(--ink)}
+.aviso-iv h2 em{font-style:normal;color:var(--roxo);background:linear-gradient(transparent 62%,var(--lilas-2) 62%);padding:0 2px}
+.aviso-iv__por{font-size:13.5px;color:var(--suave);margin-top:4px;line-height:1.4}
+.aviso-iv__por b{color:var(--ink);font-weight:600}
+.aviso-iv__nota{margin:0;position:relative;padding:14px 16px 12px 44px;border-radius:16px;background:var(--lilas-3)}
+.aviso-iv__nota::before{content:'“';position:absolute;left:14px;top:2px;font:700 40px/1 var(--t);color:var(--lilas)}
+.aviso-iv__nota p{font-size:15px;line-height:1.5;color:var(--ink)}
+.aviso-iv__nota cite{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--suave)}
+.aviso-iv h3{font:600 12px var(--b);letter-spacing:.06em;text-transform:uppercase;color:var(--roxo-3);margin-bottom:8px}
+.aviso-iv__mudancas{list-style:none;padding:0;display:grid;gap:8px}
+.aviso-iv__mudancas li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--borda);animation:aviso-item .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--k,0) * .09s)}
+@keyframes aviso-item{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.aviso-iv__mudancas .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.aviso-iv__mudancas .ic svg{width:18px;height:18px}
+.aviso-iv__mudancas li.sai .ic{background:var(--s-contra-bg);color:var(--s-contra)}
+.aviso-iv__mudancas li.troca .ic,.aviso-iv__mudancas li.ajuste .ic{background:var(--lilas-3);color:var(--roxo)}
+.aviso-iv__mudancas li.add .ic{background:var(--ok-bg);color:var(--ok)}
+.aviso-iv__mudancas b{display:block;font-size:15px;font-weight:600;line-height:1.35}
+.aviso-iv__mudancas li.sai b s{text-decoration-thickness:2px;text-decoration-color:var(--s-contra)}
+.aviso-iv__mudancas small{display:block;font-size:13.5px;color:var(--suave);line-height:1.45;margin-top:2px}
+.aviso-iv__indice{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--fundo,var(--lilas-3))}
+.aviso-iv__indice .linha{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--suave)}
+.aviso-iv__indice .valores{font:700 22px var(--t);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.aviso-iv__indice .valores span{color:var(--suave);font-weight:600;margin:0 4px}
+.aviso-iv__indice .trilha{position:relative;height:10px;border-radius:99px;background:var(--borda);overflow:hidden}
+.aviso-iv__indice .trilha i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--cor-faixa,var(--acao));width:var(--de);transition:width 1.2s cubic-bezier(.65,0,.35,1) .6s}
+.aviso-iv__indice.animar .trilha i{width:var(--para)}
+.aviso-iv__indice small{font-size:13px;color:var(--suave);line-height:1.4}
+.aviso-iv__indice small b{color:var(--cor-faixa);font-weight:600}
+.aviso-iv__quem .farma{align-content:start}
+.aviso-iv__acoes{display:flex;gap:10px;padding:0 18px 18px}
+.aviso-iv__acoes .btn{height:48px;border-radius:14px;font-size:15px}
+.aviso-iv__acoes .ter{flex:1}
+.aviso-iv__acoes .prim{flex:1.3}
+.aviso-iv__acoes svg{width:18px;height:18px}
+
+/* computador */
+@media(min-width:900px){
+  .avisos{max-width:1200px;margin:0 auto;padding:28px 32px 0}
+  .aviso-iv__grade{grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:22px;padding:22px 24px}
+  .aviso-iv__o-que{display:grid;gap:16px;align-content:start}
+  .aviso-iv h2{font-size:22px}
+  .aviso-iv__acoes{justify-content:flex-end;padding:0 24px 22px}
+  .aviso-iv__acoes .btn{flex:none;width:auto;padding:0 22px}
+  .cab{border-radius:0;padding:32px max(32px, calc((100% - 1200px) / 2)) 36px;display:grid;grid-template-columns:1fr minmax(0, 480px);gap:32px;align-items:center}
+  .cab h1{font-size:34px;margin-top:0}
+  .cab .data{font-size:15px}
+  .yna-msg{margin-top:0;padding:14px 18px 14px 14px}
+  .yna-msg .foto{width:60px;height:60px}
+  .yna-msg p{font-size:15px}
+  .grade{max-width:1200px;margin:0 auto;padding:28px 32px 48px;display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);grid-template-rows:auto auto 1fr;gap:20px 32px;align-items:start}
+  .grade .secao{padding:0;background:var(--sup);border:1px solid var(--borda);border-radius:20px;padding:22px}
+  .s-hoje{grid-column:1;grid-row:1 / 4}
+  .seguranca{grid-column:2;margin:0;background:var(--sup)}
+  .demo{grid-column:2;margin:0}
+  .s-meds{grid-column:2}
+  .secao__cab{align-items:center;gap:12px}
+  .secao__cab h2{flex:1}
+  .add-desk{width:auto;height:42px;padding:0 16px;border-radius:12px;font-size:14px}
+  .med{background:var(--lilas-3)}
+}
+@media(min-width:1280px){.grade{grid-template-columns:minmax(0, 5fr) minmax(0, 6fr)}}
+</style>
+<link rel="stylesheet" href="/css/efeitos.css">
+<link rel="stylesheet" href="/css/tema.css">
+<script src="/js/efeitos.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topo-desk">
+    <a href="/app"><img src="/assets/logo-yna.png" alt="YNA"></a>
+    <nav aria-label="Principal"><a href="/app" aria-current="page">Início</a><a href="/alertas">Segurança do tratamento</a><a href="/mapa">Perto de você</a></nav>
+    <div class="usuario"><b id="nome-desk"></b>
+      <button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+      <a class="avatar" id="perfil-desk" href="/perfil" aria-label="Meu perfil" title="Meu perfil"></a>
+    </div>
+  </header>
+  <div class="rolagem" id="rolagem">
+    <header class="cab">
+      <div class="cab__linha so-mobile">
+        <img src="/assets/logo-yna-branco.png" alt="YNA">
+        <div class="cab__acoes"><button class="tema-botao claro" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+        <a class="icone" href="/mapa" aria-label="Perto de você: farmácias e postos" title="Perto de você"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>
+        <a class="icone avatar-mini" id="abrir-perfil" href="/perfil" aria-label="Meu perfil" title="Meu perfil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+        </a>
+        </div>
+      </div>
+      <div class="cab__ola"><h1 id="ola" tabindex="-1">Olá</h1>
+      <p class="data" id="data"></p></div>
+      <div class="yna-msg">
+        <div class="foto" aria-hidden="true"><img src="/assets/yna.png" alt=""></div>
+        <p id="yna-fala">Carregando…</p>
+      </div>
+    </header>
+
+    <section class="avisos" id="avisos" aria-labelledby="t-avisos" hidden>
+      <h2 class="sr" id="t-avisos">Avisos da sua farmacêutica</h2>
+    </section>
+
+    <div class="grade">
+    <a class="seguranca" id="seguranca" href="/alertas" hidden>
+      <div id="seg-anel"></div>
+      <div class="seguranca__txt">
+        <b>Segurança do tratamento</b>
+        <span id="seg-txt"></span>
+        <div class="seguranca__sev" id="seg-sev"></div>
+      </div>
+      <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+
+    <p class="demo" id="demo" hidden>Você está na conta de demonstração. A paciente Ana Luiza é fictícia.</p>
+
+    <section class="secao s-hoje" aria-labelledby="t-hoje">
+      <div class="secao__cab">
+        <h2 id="t-hoje">Hoje</h2>
+        <span class="contador" id="contador"></span>
+      </div>
+      <div class="barra" aria-hidden="true"><i id="barra" style="width:0"></i></div>
+      <ul class="doses" id="doses"><li class="carregando">Carregando…</li></ul>
+    </section>
+
+    <section class="secao s-meds" aria-labelledby="t-meds">
+      <div class="secao__cab">
+        <h2 id="t-meds">Meus medicamentos</h2>
+        <span class="contador" id="n-meds"></span>
+        <button class="btn prim add-desk so-desk" id="abrir-add-desk" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Adicionar
+        </button>
+      </div>
+      <ul class="meds" id="meds"></ul>
+    </section>
+    </div>
+    <div class="so-mobile" style="height:96px"></div>
+  </div>
+
+  <div class="acoes so-mobile" style="position:absolute;left:0;right:0;bottom:0">
+    <button class="btn prim" id="abrir-add" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Adicionar medicamento
+    </button>
+  </div>
+
+  <!-- Folha: adicionar medicamento -->
+  <div class="veu" id="veu"></div>
+  <section class="folha" id="folha-add" role="dialog" aria-modal="true" aria-labelledby="t-add" aria-hidden="true">
+    <div class="folha__cab">
+      <div class="alca"></div>
+      <button class="icone fechar" type="button" data-fechar aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="t-add">Adicionar medicamento</h2>
+      <p class="sub">Busque pelo nome do remédio ou do princípio ativo.</p>
+    </div>
+    <div class="folha__corpo">
+      <div id="etapa-busca">
+        <div class="busca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="busca" type="search" placeholder="Ex.: losartana" autocomplete="off" aria-label="Buscar medicamento">
+        </div>
+        <ul class="resultados" id="resultados"></ul>
+      </div>
+
+      <form id="form-rx" hidden novalidate>
+        <div class="escolhido">
+          <div><b id="esc-nome"></b><small id="esc-info"></small></div>
+          <button type="button" id="trocar">Trocar</button>
+        </div>
+        <div class="form-rx">
+          <div class="campo" id="c-dose">
+            <label for="dose">Dose por vez <span class="dica">(opcional)</span></label>
+            <div class="ent">
+              <input id="dose" type="number" inputmode="decimal" min="0.001" step="any" placeholder="Ex.: 50">
+              <span class="unidade">mg</span>
+            </div>
+            <span class="erro">Informe uma dose válida.</span>
+          </div>
+          <div class="campo">
+            <span class="rotulo" id="r-modo">Como você usa</span>
+            <div class="modo" role="radiogroup" aria-labelledby="r-modo">
+              <label><input type="radio" name="modo" value="fixo" checked><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Em horários fixos</span></label>
+              <label><input type="radio" name="modo" value="precisar"><span>Só quando precisar</span></label>
+            </div>
+          </div>
+          <div class="campo" id="c-horarios">
+            <span class="rotulo">Atalhos comuns</span>
+            <div class="atalhos" id="atalhos"></div>
+            <span class="rotulo" style="margin-top:6px">Horários <span class="dica">(toque para marcar, até 6)</span></span>
+            <div class="horas" id="horas" role="group" aria-label="Horários das doses"></div>
+            <div class="hora-outra">
+              <input id="hora-outra" type="time" aria-label="Outro horário">
+              <button type="button" class="btn sec" id="add-hora">Outro horário</button>
+            </div>
+            <p class="resumo-horas" id="resumo-horas" aria-live="polite"></p>
+          </div>
+          <p class="aviso" id="aviso-rx" role="alert" hidden></p>
+          <button class="btn prim" type="submit" id="salvar-rx">Verificar segurança</button>
+          <p class="dica" style="text-align:center">A Yna confere interações, duplicidades, alergias, condições de saúde e dose antes de salvar.</p>
+        </div>
+      </form>
+
+      <!-- D1: resultado da simulação -->
+      <div class="resultado-sim" id="etapa-resultado" hidden>
+        <div id="sim-decisao"></div>
+        <div class="efeito" id="sim-efeito"></div>
+        <ul class="alertas" id="sim-achados"></ul>
+        <div class="opcoes" id="sim-opcoes" hidden></div>
+        <label class="check" id="sim-ciencia" hidden>
+          <input type="checkbox" id="sim-ciente">
+          <span>Já conversei com meu médico ou farmacêutico e vou usar este medicamento mesmo assim.</span>
+        </label>
+        <p class="aviso" id="aviso-sim" role="alert" hidden></p>
+        <div class="botoes">
+          <button class="btn prim" type="button" id="sim-adicionar">Adicionar</button>
+          <button class="btn sec" type="button" id="sim-voltar">Voltar e ajustar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script type="module">
+import { api, esc, toast } from '/js/api.js';
+import { cardAchado, anel, selo } from '/js/sad.js';
+import { pintarAvatar, textoGrande, fotoPessoa, cartaoFarmaceutica } from '/js/conta.js';
+
+const $ = (id) => document.getElementById(id);
+const HORAS_COMUNS = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00', '00:00'];
+const ATALHOS = [
+  { rotulo: '1x ao dia', horas: ['08:00'] },
+  { rotulo: '2x · de 12 em 12h', horas: ['08:00', '20:00'] },
+  { rotulo: '3x ao dia', horas: ['08:00', '14:00', '20:00'] },
+  { rotulo: '3x · de 8 em 8h', horas: ['06:00', '14:00', '22:00'] },
+  { rotulo: '4x · de 6 em 6h', horas: ['06:00', '12:00', '18:00', '00:00'] },
+];
+const MAX_HORAS = 6;
+// O dia da medicação vai das 05h às 04h59: meia-noite aparece depois das 22h.
+const ordemHora = (h) => { const [hh, mm] = h.split(':').map(Number); return (hh < 5 ? hh + 24 : hh) * 60 + mm; };
+const ordenar = (l) => [...l].sort((a, b) => ordemHora(a) - ordemHora(b));
+const fmtHora = (h) => (h.endsWith(':00') ? `${h.slice(0, 2)}h` : h.replace(':', 'h'));
+const juntar = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`);
+const fmtDose = (mg) => (mg == null ? '' : `${Number(mg).toLocaleString('pt-BR')} mg`);
+const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+
+let eu, perfil, meds = [], hoje = [], analise = null, avisos = [];
+
+// ---------- carregar ----------
+async function carregar() {
+  eu = await api('/eu');
+  if (eu.papel === 'farmaceutico') return location.replace('/painel');
+  const pid = eu.paciente_id;
+  [perfil, meds, hoje, analise, avisos] = await Promise.all([api(`/pacientes/${pid}`), api(`/pacientes/${pid}/prescricoes`), api(`/pacientes/${pid}/hoje`), api(`/pacientes/${pid}/analise`), api(`/pacientes/${pid}/avisos`).catch(() => [])]);
+  $('ola').textContent = `Olá, ${perfil.nome.split(' ')[0]}`;
+  $('nome-desk').textContent = perfil.nome;
+  pintarAvatar($('perfil-desk'), perfil);
+  if (perfil.foto) $('abrir-perfil').innerHTML = `<img src="${perfil.foto}" alt="">`;
+  textoGrande(perfil.limitacao_visual);
+  $('demo').hidden = !eu.visitante;
+  desenhar();
+  desenharAvisos();
+}
+
+// ---------- avisos da farmacêutica ----------
+const ICA = {
+  sai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+  troca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  ajuste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  nota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>',
+  brilho: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>',
+};
+
+/** Traduz cada mudança registrada pela farmacêutica para a linguagem do paciente. */
+function lerMudanca(m) {
+  let r;
+  if ((r = /^Suspenso: (.+)$/.exec(m))) return { tipo: 'sai', nome: r[1], titulo: `<s>${esc(r[1])}</s> saiu da sua lista`, dica: `Não tome mais ${r[1]}. Ele já não aparece nos seus horários.` };
+  if ((r = /^Trocado: (.+) → (.+)$/.exec(m))) return { tipo: 'troca', nome: r[2], de: r[1], titulo: `${esc(r[1])} foi trocado por ${esc(r[2])}`, dica: `Tome ${r[2]} nos mesmos horários em que tomava ${r[1]}.` };
+  if ((r = /^Ajustado: (.+)$/.exec(m))) return { tipo: 'ajuste', nome: r[1].split(/ \d|,/)[0], titulo: `Novo jeito de tomar: ${esc(r[1])}`, dica: 'Os novos horários já estão na sua lista de hoje.' };
+  if ((r = /^Adicionado: (.+)$/.exec(m))) return { tipo: 'add', nome: r[1], titulo: `${esc(r[1])} entrou na sua lista`, dica: 'Ele já aparece nos seus horários de hoje.' };
+  return { tipo: 'ajuste', nome: '', titulo: esc(m), dica: '' };
+}
+
+function tituloAviso(iv, ms, quem) {
+  if (ms.length > 1) return `${esc(quem)} fez ${ms.length} mudanças no seu tratamento`;
+  const m = ms[0];
+  if (!m) return `${esc(quem)} deixou uma orientação para você`;
+  if (m.tipo === 'sai') return `${esc(quem)} retirou <em>${esc(m.nome)}</em> do seu tratamento`;
+  if (m.tipo === 'troca') return `${esc(quem)} trocou ${esc(m.de)} por <em>${esc(m.nome)}</em>`;
+  if (m.tipo === 'add') return `${esc(quem)} adicionou <em>${esc(m.nome)}</em> ao seu tratamento`;
+  return `${esc(quem)} ajustou <em>${esc(m.nome)}</em>`;
+}
+
+function quando(dt) {
+  const d = new Date(dt.replace(' ', 'T'));
+  const dias = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return dias === 0 ? `hoje às ${hora}` : dias === 1 ? `ontem às ${hora}` : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })} às ${hora}`;
+}
+
+const faixaDe = (v) => (v >= 85 ? 'bom' : v >= 60 ? 'atencao' : 'risco');
+
+function blocoIndice(iv) {
+  const de = iv.indice_antes, para = iv.indice_depois;
+  if (de == null || para == null || de === para) return '';
+  const subiu = para > de;
+  return `
+    <div class="aviso-iv__indice faixa-${faixaDe(para)}" style="--de:${de}%;--para:${para}%">
+      <div class="linha"><span>Seu Índice de Segurança</span><span class="valores" aria-label="de ${de} para ${para} pontos">${de}<span aria-hidden="true">→</span><b data-conta="${para}" data-de="${de}">${para}</b></span></div>
+      <div class="trilha" aria-hidden="true"><i></i></div>
+      <small>${subiu ? `Seu tratamento ficou <b>${para - de} pontos mais seguro</b> com essa mudança.` : `O índice caiu ${de - para} pontos. Siga a orientação e fale com a farmacêutica se tiver dúvida.`}</small>
+    </div>`;
+}
+
+function desenharAvisos() {
+  const caixa = $('avisos');
+  caixa.querySelectorAll('.aviso-caixa').forEach((n) => n.remove());
+  caixa.hidden = !avisos.length;
+  avisos.forEach((iv, n) => {
+    const f = iv.farmaceutico_cartao || { nome: iv.farmaceutico || 'Sua farmacêutica' };
+    const quem = f.nome.split(' ')[0];
+    const ms = iv.mudancas.map(lerMudanca);
+    const tipo = ms.length === 1 ? ms[0].tipo : ms.length ? 'ajuste' : 'nota';
+    caixa.insertAdjacentHTML('beforeend', `
+    <div class="aviso-caixa" data-iv="${iv.id}"><div>
+    <article class="aviso-iv" style="--n:${n}" aria-labelledby="av-t-${iv.id}" tabindex="-1">
+      <div class="aviso-iv__faixa">
+        <span class="aviso-iv__selo">${ICA.brilho}${ms.length ? 'Mudança no seu tratamento' : 'Nova orientação'}</span>
+        <time datetime="${esc(iv.criada_em.replace(' ', 'T'))}">${esc(quando(iv.criada_em))}</time>
+      </div>
+      <div class="aviso-iv__grade">
+        <div class="aviso-iv__o-que">
+          <div class="aviso-iv__cab">
+            <span class="aviso-iv__foto">${fotoPessoa(f)}<span class="marca-iv ${tipo}">${ICA[tipo]}</span></span>
+            <div>
+              <h2 id="av-t-${iv.id}">${tituloAviso(iv, ms, quem)}</h2>
+              ${iv.achado_titulo ? `<p class="aviso-iv__por">Motivo: <b>${esc(iv.achado_titulo)}</b></p>` : `<p class="aviso-iv__por">${esc(iv.conduta_rotulo)}</p>`}
+            </div>
+          </div>
+          ${iv.nota ? `<blockquote class="aviso-iv__nota"><p>${esc(iv.nota)}</p><cite>${esc(f.nome)}, sua farmacêutica</cite></blockquote>` : ''}
+          ${ms.length ? `<div><h3>O que muda para você</h3><ul class="aviso-iv__mudancas">${ms.map((m, k) => `
+            <li class="${m.tipo}" style="--k:${k}"><span class="ic">${ICA[m.tipo]}</span><div><b>${m.titulo}</b>${m.dica ? `<small>${esc(m.dica)}</small>` : ''}</div></li>`).join('')}</ul></div>` : ''}
+          ${blocoIndice(iv)}
+        </div>
+        <aside class="aviso-iv__quem" aria-label="Quem fez a mudança">${cartaoFarmaceutica(f, { rotulo: 'Quem fez a mudança' })}</aside>
+      </div>
+      <div class="aviso-iv__acoes">
+        <a class="btn ter" href="/alertas#orientacoes">Ver histórico</a>
+        <button class="btn prim" type="button" data-entendi="${iv.id}" aria-label="Entendi. Marcar o aviso como lido">${check} Entendi</button>
+      </div>
+    </article></div></div>`);
+  });
+  // A barra do índice e o número animam quando o aviso aparece.
+  requestAnimationFrame(() => setTimeout(() => {
+    caixa.querySelectorAll('.aviso-iv__indice').forEach((el) => el.classList.add('animar'));
+    caixa.querySelectorAll('[data-conta]').forEach(contar);
+  }, 60));
+}
+
+function contar(el) {
+  const de = +el.dataset.de, para = +el.dataset.conta;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0 = performance.now() + 600, dur = 1200;
+  const passo = (t) => {
+    const p = Math.min(1, Math.max(0, (t - t0) / dur));
+    const e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    el.textContent = Math.round(de + (para - de) * e);
+    if (p < 1) requestAnimationFrame(passo);
+  };
+  el.textContent = de;
+  requestAnimationFrame(passo);
+}
+
+$('avisos').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-entendi]');
+  if (!b) return;
+  b.disabled = true;
+  try {
+    await api(`/intervencoes/${b.dataset.entendi}/visto`, { metodo: 'POST' });
+  } catch (err) { b.disabled = false; return toast(err.message); }
+  avisos = avisos.filter((a) => String(a.id) !== b.dataset.entendi);
+  const item = b.closest('.aviso-caixa');
+  item.classList.add('saindo');
+  const fim = () => {
+    item.remove();
+    if (!avisos.length) $('avisos').hidden = true;
+    $('yna-fala').textContent = falaDaYna();
+    (document.querySelector('.aviso-iv') || $('ola')).focus?.({ preventScroll: false });
+  };
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? fim() : setTimeout(fim, 520);
+  toast('Aviso lido. Ele fica guardado em Segurança do tratamento.');
+});
+
+function falaDaYna() {
+  if (avisos.length) {
+    const nome = avisos[0].farmaceutico_cartao?.nome || avisos[0].farmaceutico || 'Sua farmacêutica';
+    return `${nome} ${avisos.length > 1 ? 'deixou avisos' : 'deixou um aviso'} sobre o seu tratamento. Leia logo abaixo antes de tomar a próxima dose.`;
+  }
+  if (!meds.length) return 'Vamos começar? Adicione os remédios que você usa e eu confiro se eles combinam entre si.';
+  const serio = analise?.achados.find((a) => a.severidade === 'contraindicado' || a.severidade === 'grave');
+  if (serio) return `Encontrei um alerta importante: ${serio.titulo}. Toque em Segurança do tratamento para entender.`;
+  const faltam = hoje.filter((d) => !d.tomada);
+  if (!hoje.length) return 'Seus remédios estão marcados para usar só quando precisar. Estou por aqui.';
+  if (!faltam.length) return 'Todas as doses de hoje foram registradas. Muito bem!';
+  const prox = faltam[0];
+  return `Próxima dose: ${prox.nome} às ${prox.horario}. Toque em "Tomei" quando usar.`;
+}
+
+function desenhar() {
+  const feitas = hoje.filter((d) => d.tomada).length;
+  $('contador').textContent = hoje.length ? `${feitas} de ${hoje.length} doses` : '';
+  $('barra').style.width = hoje.length ? `${(feitas / hoje.length) * 100}%` : '0';
+  $('yna-fala').textContent = falaDaYna();
+  desenharSeguranca();
+
+  $('doses').innerHTML = hoje.length
+    ? hoje.map((d, i) => `
+      <li class="dose${d.tomada ? ' ok' : ''}">
+        <span class="dose__hora">${esc(d.horario)}</span>
+        <div><div class="dose__nome">${esc(d.nome)}</div><div class="dose__info">${d.tomada ? `Tomada às ${esc(d.tomada_em.slice(11, 16))}` : esc(fmtDose(d.dose_mg) || 'Dose do dia')}</div></div>
+        <button class="tomei" type="button" data-dose="${i}" aria-pressed="${d.tomada}">${d.tomada ? `${check} Tomei` : 'Tomei'}</button>
+      </li>`).join('')
+    : `<li class="vazio">Nenhuma dose com horário marcado para hoje.</li>`;
+
+  $('n-meds').textContent = meds.length ? `${meds.length} ${meds.length === 1 ? 'item' : 'itens'}` : '';
+  $('meds').innerHTML = meds.length
+    ? meds.map((m) => `
+      <li class="med" data-id="${m.id}">
+        <span class="med__nome">${esc(m.nome)}</span>
+        <span class="med__apr">${esc(m.principios)} · ${esc(m.apresentacao || '')}</span>
+        <div class="med__botoes">
+          <button class="icone" type="button" data-editar="${m.id}" aria-label="Editar ${esc(m.nome)}" title="Editar dose e horários">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+          </button>
+          <button class="icone" type="button" data-remover="${m.id}" aria-label="Remover ${esc(m.nome)}" title="Remover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          </button>
+        </div>
+        ${alertaDoMed(m.id)}
+        <div class="med__poso">
+          ${m.dose_mg != null ? `<span class="tag">${esc(fmtDose(m.dose_mg))}</span>` : ''}
+          ${m.se_necessario ? '<span class="tag">Quando precisar</span>' : `<span class="tag">${m.vezes_dia}x ao dia</span>${m.horarios.map((h) => `<span class="tag">${esc(h)}</span>`).join('')}`}
+        </div>
+      </li>`).join('')
+    : `<li class="vazio">Você ainda não adicionou medicamentos.</li>`;
+}
+
+// ---------- doses ----------
+$('doses').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-dose]');
+  if (!b) return;
+  const d = hoje[b.dataset.dose];
+  b.disabled = true;
+  try {
+    if (d.tomada) await api(`/doses/${d.dose_id}`, { metodo: 'DELETE' });
+    else await api(`/prescricoes/${d.prescricao_id}/doses`, { metodo: 'POST', corpo: { horario: d.horario } });
+    await recarregarListas();
+    if (!d.tomada) toast(`${d.nome} das ${d.horario} registrada.`);
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
+
+// ---------- remover ----------
+$('meds').addEventListener('click', async (e) => {
+  const rem = e.target.closest('[data-remover]');
+  const li = e.target.closest('.med');
+  const ed = e.target.closest('[data-editar]');
+  if (ed) return abrirEdicao(meds.find((m) => m.id === Number(ed.dataset.editar)));
+  if (rem) {
+    li.querySelector('.confirma')?.remove();
+    li.insertAdjacentHTML('beforeend', `<div class="confirma"><span>Remover da sua lista?</span><button class="nao" type="button">Cancelar</button><button class="sim" type="button">Remover</button></div>`);
+    return;
+  }
+  if (e.target.closest('.nao')) return li.querySelector('.confirma').remove();
+  if (e.target.closest('.sim')) {
+    try {
+      await api(`/prescricoes/${li.dataset.id}`, { metodo: 'DELETE' });
+      const nome = meds.find((m) => m.id === Number(li.dataset.id))?.nome;
+      await recarregarListas();
+      toast(`${nome} removido.`);
+    } catch (err) { toast(err.message); }
+  }
+});
+
+function desenharSeguranca() {
+  if (!analise || !meds.length) { $('seguranca').hidden = true; return; }
+  $('seguranca').hidden = false;
+  $('seg-anel').innerHTML = anel(analise.indice.valor, analise.indice.faixa, 64, 7);
+  const n = analise.achados.length;
+  $('seg-txt').textContent = n ? `${analise.indice.rotulo} · ${n} ${n === 1 ? 'alerta' : 'alertas'}` : 'Nenhum problema encontrado';
+  const cont = {};
+  for (const a of analise.achados) cont[a.severidade] = (cont[a.severidade] || 0) + 1;
+  $('seg-sev').innerHTML = Object.keys(cont).map((s) => selo(s, cont[s])).join('');
+}
+
+function alertaDoMed(id) {
+  const doMed = analise?.achados.filter((a) => a.medicamentos.some((m) => m.id === id)) || [];
+  if (!doMed.length) return '';
+  return `<a class="med__alerta" href="/alertas">${selo(doMed[0].severidade)}<span>${esc(doMed[0].titulo)}${doMed.length > 1 ? ` e mais ${doMed.length - 1}` : ''}</span></a>`;
+}
+
+async function recarregarListas() {
+  [meds, hoje, analise] = await Promise.all([api(`/pacientes/${eu.paciente_id}/prescricoes`), api(`/pacientes/${eu.paciente_id}/hoje`), api(`/pacientes/${eu.paciente_id}/analise`)]);
+  desenhar();
+}
+
+// ---------- folhas ----------
+let folhaAberta = null, origem = null;
+function abrirFolha(id) {
+  origem = document.activeElement;
+  folhaAberta = $(id);
+  folhaAberta.classList.add('aberta');
+  folhaAberta.setAttribute('aria-hidden', 'false');
+  $('veu').classList.add('aberto');
+}
+function fecharFolha() {
+  if (!folhaAberta) return;
+  folhaAberta.classList.remove('aberta');
+  folhaAberta.setAttribute('aria-hidden', 'true');
+  $('veu').classList.remove('aberto');
+  folhaAberta = null;
+  origem?.focus();
+}
+$('veu').addEventListener('click', fecharFolha);
+document.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', fecharFolha));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharFolha(); });
+
+// ---------- adicionar ----------
+let escolhido = null, timerBusca, editando = null, horasSel = new Set();
+function resetAdd() {
+  escolhido = null;
+  $('busca').value = '';
+  $('resultados').innerHTML = '';
+  $('etapa-busca').hidden = false;
+  $('form-rx').hidden = true;
+  $('aviso-rx').hidden = true;
+  $('etapa-resultado').hidden = true;
+  editando = null;
+  $('t-add').textContent = 'Adicionar medicamento';
+  $('folha-add').querySelector('.sub').textContent = 'Busque pelo nome do remédio ou do princípio ativo.';
+  $('trocar').hidden = false;
+  $('salvar-rx').textContent = 'Verificar segurança';
+}
+$('abrir-add-desk').addEventListener('click', () => $('abrir-add').click());
+$('abrir-add').addEventListener('click', () => {
+  resetAdd();
+  abrirFolha('folha-add');
+  setTimeout(() => $('busca').focus(), 300);
+});
+
+$('busca').addEventListener('input', () => {
+  clearTimeout(timerBusca);
+  const termo = $('busca').value.trim();
+  if (termo.length < 2) { $('resultados').innerHTML = ''; return; }
+  timerBusca = setTimeout(async () => {
+    try {
+      const r = await api(`/medicamentos?busca=${encodeURIComponent(termo)}`);
+      if (termo !== $('busca').value.trim()) return;
+      $('resultados').innerHTML = r.length
+        ? r.map((m) => `<li><button type="button" data-med='${esc(JSON.stringify(m))}'><b>${esc(m.nome)}</b><small>${esc(m.principios)} · ${esc(m.apresentacao || '')}</small></button></li>`).join('')
+        : `<li class="vazio">Nada encontrado para “${esc(termo)}”. Confira a grafia ou busque pelo princípio ativo (ex.: “metformina”).</li>`;
+    } catch (err) { toast(err.message); }
+  }, 220);
+});
+
+$('resultados').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-med]');
+  if (!b) return;
+  escolhido = JSON.parse(b.dataset.med);
+  $('esc-nome').textContent = escolhido.nome;
+  $('esc-info').textContent = `${escolhido.principios} · ${escolhido.apresentacao || ''}`;
+  $('etapa-busca').hidden = true;
+  $('form-rx').hidden = false;
+  $('dose').value = '';
+  prepararHorarios({ se_necessario: false, horarios: ['08:00'] });
+  $('dose').focus();
+});
+$('trocar').addEventListener('click', () => { $('etapa-busca').hidden = false; $('form-rx').hidden = true; $('busca').focus(); });
+
+function prepararHorarios(rx) {
+  document.querySelector(`input[name=modo][value=${rx.se_necessario ? 'precisar' : 'fixo'}]`).checked = true;
+  horasSel = new Set(rx.se_necessario ? ['08:00'] : rx.horarios);
+  $('hora-outra').value = '';
+  desenharHorarios();
+}
+const modo = () => document.querySelector('input[name=modo]:checked').value;
+function desenharHorarios() {
+  $('c-horarios').hidden = modo() === 'precisar';
+  const todas = ordenar(new Set([...HORAS_COMUNS, ...horasSel]));
+  $('horas').innerHTML = todas.map((h) => `<label class="chip"><input type="checkbox" value="${h}"${horasSel.has(h) ? ' checked' : ''}><span>${h}</span></label>`).join('');
+  const sel = ordenar(horasSel);
+  $('atalhos').innerHTML = ATALHOS.map((a, i) => {
+    const igual = a.horas.length === sel.length && a.horas.every((h) => horasSel.has(h));
+    return `<button type="button" class="atalho" data-atalho="${i}" aria-pressed="${igual}">${a.rotulo}<small>${juntar(a.horas.map(fmtHora))}</small></button>`;
+  }).join('');
+  $('resumo-horas').innerHTML = sel.length
+    ? `<b>${sel.length} ${sel.length === 1 ? 'vez' : 'vezes'} ao dia</b>: ${juntar(sel.map(fmtHora))}. As doses aparecem em “Hoje” nesses horários.`
+    : 'Marque pelo menos um horário.';
+}
+document.querySelectorAll('input[name=modo]').forEach((r) => r.addEventListener('change', desenharHorarios));
+$('atalhos').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-atalho]');
+  if (!b) return;
+  horasSel = new Set(ATALHOS[b.dataset.atalho].horas);
+  $('aviso-rx').hidden = true;
+  desenharHorarios();
+});
+$('horas').addEventListener('change', (e) => {
+  const c = e.target;
+  if (c.checked && horasSel.size >= MAX_HORAS) {
+    c.checked = false;
+    $('aviso-rx').textContent = `Dá para marcar até ${MAX_HORAS} horários por dia.`;
+    $('aviso-rx').hidden = false;
+    return;
+  }
+  $('aviso-rx').hidden = true;
+  c.checked ? horasSel.add(c.value) : horasSel.delete(c.value);
+  desenharHorarios();
+});
+function addHora() {
+  const v = $('hora-outra').value;
+  if (!v) return $('hora-outra').focus();
+  if (!horasSel.has(v) && horasSel.size >= MAX_HORAS) {
+    $('aviso-rx').textContent = `Dá para marcar até ${MAX_HORAS} horários por dia.`;
+    $('aviso-rx').hidden = false;
+    return;
+  }
+  horasSel.add(v);
+  $('hora-outra').value = '';
+  desenharHorarios();
+}
+$('add-hora').addEventListener('click', addHora);
+$('hora-outra').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addHora(); } });
+
+// ---------- editar ----------
+function abrirEdicao(m) {
+  if (!m) return;
+  resetAdd();
+  editando = m;
+  escolhido = { id: m.medicamento_id, nome: m.nome, principios: m.principios, apresentacao: m.apresentacao };
+  $('t-add').textContent = 'Editar medicamento';
+  $('folha-add').querySelector('.sub').textContent = 'Ajuste a dose e os horários. A Yna confere tudo de novo ao salvar.';
+  $('esc-nome').textContent = m.nome;
+  $('esc-info').textContent = `${m.principios} · ${m.apresentacao || ''}`;
+  $('trocar').hidden = true;
+  $('etapa-busca').hidden = true;
+  $('form-rx').hidden = false;
+  $('dose').value = m.dose_mg ?? '';
+  prepararHorarios(m);
+  $('salvar-rx').textContent = 'Salvar alterações';
+  abrirFolha('folha-add');
+}
+
+$('form-rx').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('aviso-rx').hidden = true;
+  const dose = $('dose');
+  const doseOk = dose.value === '' || dose.checkValidity();
+  $('c-dose').classList.toggle('ruim', !doseOk);
+  if (!doseOk) return dose.focus();
+  const precisar = modo() === 'precisar';
+  const horarios = ordenar(horasSel);
+  if (!precisar && !horarios.length) {
+    $('aviso-rx').textContent = 'Marque pelo menos um horário.';
+    $('aviso-rx').hidden = false;
+    return;
+  }
+  rxPendente = { medicamento_id: escolhido.id, dose_mg: dose.value || null, vezes_dia: precisar ? 1 : horarios.length, horarios: precisar ? [] : horarios, se_necessario: precisar };
+  if (editando) return salvarEdicao();
+  const btn = $('salvar-rx');
+  btn.disabled = true; btn.textContent = 'Verificando…';
+  try {
+    mostrarSimulacao(await api(`/pacientes/${eu.paciente_id}/simular`, { metodo: 'POST', corpo: rxPendente }));
+  } catch (err) {
+    $('aviso-rx').textContent = err.message;
+    $('aviso-rx').hidden = false;
+  } finally { btn.disabled = false; btn.textContent = 'Verificar segurança'; }
+});
+
+async function salvarEdicao() {
+  const btn = $('salvar-rx');
+  btn.disabled = true; btn.textContent = 'Salvando…';
+  const antes = analise?.indice.valor, nome = editando.nome;
+  try {
+    await api(`/prescricoes/${editando.id}`, { metodo: 'PUT', corpo: rxPendente });
+    fecharFolha();
+    await recarregarListas();
+    const depois = analise?.indice.valor;
+    toast(antes !== depois ? `${nome} atualizado. Índice de Segurança: ${antes} → ${depois}.` : `${nome} atualizado.`);
+  } catch (err) {
+    $('aviso-rx').textContent = err.message;
+    $('aviso-rx').hidden = false;
+  } finally { btn.disabled = false; btn.textContent = 'Salvar alterações'; }
+}
+
+// ---------- D1: resultado da simulação ----------
+let rxPendente = null, decisaoAtual = null, opcoesAtuais = [];
+const ICONE = {
+  liberar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>',
+  liberar_com_alerta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  nao_iniciar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M5 5l14 14"/></svg>',
+};
+
+function explicarDecisao(d, n) {
+  if (d.codigo === 'nao_iniciar') return 'Encontrei um problema sério com seu tratamento ou seu perfil. Converse com um médico ou farmacêutico antes de começar.';
+  if (d.codigo === 'liberar_com_alerta' && d.severidade === 'grave') return 'Pode ser usado, mas leve os alertas abaixo ao farmacêutico antes de começar.';
+  if (d.codigo === 'liberar_com_alerta') return 'Pode ser usado com atenção às orientações abaixo.';
+  return n ? 'Pode ser usado. Há uma observação para você conhecer.' : 'Não encontrei problemas com seus remédios nem com seu perfil.';
+}
+
+function mostrarSimulacao(r) {
+  decisaoAtual = r.decisao.codigo;
+  const d = r.decisao;
+  $('sim-decisao').innerHTML = `<div class="decisao ${esc(d.codigo)} ${esc(d.severidade || '')}" role="status">${ICONE[d.codigo]}<div><b>${esc(d.titulo)}</b><p>${esc(explicarDecisao(d, r.achados.length))}</p></div></div>`;
+  const antes = r.indice_atual.valor, depois = r.indice_com_novo.valor;
+  $('sim-efeito').innerHTML = antes === depois
+    ? `Seu Índice de Segurança continua em <b>${depois}</b>.`
+    : `Índice de Segurança: <b>${antes}</b> → <b>${depois}</b> com ${esc(r.medicamento.nome)}.`;
+  $('sim-achados').innerHTML = r.achados.map((a, i) => cardAchado(a, { aberto: i === 0 && d.codigo !== 'liberar' })).join('');
+  const ops = r.alternativas || [];
+  $('sim-opcoes').hidden = !ops.length;
+  $('sim-opcoes').innerHTML = ops.length ? `<h3>Opções mais seguras para conversar com seu médico</h3>
+    <p>A Yna testou remédios com a mesma finalidade${ops[0].finalidade ? ` (${esc(ops[0].finalidade)})` : ''}. Só o médico pode trocar a receita.</p>
+    <ul>${ops.map((o, i) => `<li><button type="button" data-opcao="${i}"><span><b>${esc(o.nome)}</b><small>Sem o alerta “${esc(o.resolvidos[0]?.titulo || '')}”</small></span><span class="nota-op">${esc(o.indice_depois)}</span></button></li>`).join('')}</ul>` : '';
+  opcoesAtuais = ops;
+  $('sim-ciencia').hidden = d.codigo !== 'nao_iniciar';
+  $('sim-ciente').checked = false;
+  $('aviso-sim').hidden = true;
+  const add = $('sim-adicionar');
+  add.textContent = d.codigo === 'liberar' ? 'Adicionar' : 'Adicionar mesmo assim';
+  add.className = d.codigo === 'liberar' ? 'btn prim' : 'btn sec';
+  $('sim-voltar').className = d.codigo === 'liberar' ? 'btn sec' : 'btn prim';
+  $('sim-voltar').textContent = d.codigo === 'liberar' ? 'Voltar e ajustar' : 'Não adicionar agora';
+  $('form-rx').hidden = true;
+  $('etapa-resultado').hidden = false;
+  document.querySelector('#folha-add .folha__corpo').scrollTop = 0;
+}
+
+$('sim-voltar').addEventListener('click', () => {
+  if (decisaoAtual === 'liberar') { $('etapa-resultado').hidden = true; $('form-rx').hidden = false; return; }
+  fecharFolha();
+  toast('Nada foi adicionado. Leve os alertas para conversar com o farmacêutico.');
+});
+
+$('sim-adicionar').addEventListener('click', async () => {
+  if (decisaoAtual === 'nao_iniciar' && !$('sim-ciente').checked) {
+    $('aviso-sim').textContent = 'Para adicionar, confirme que já conversou com um profissional.';
+    $('aviso-sim').hidden = false;
+    return;
+  }
+  const btn = $('sim-adicionar');
+  btn.disabled = true;
+  try {
+    await api(`/pacientes/${eu.paciente_id}/prescricoes`, { metodo: 'POST', corpo: rxPendente });
+    fecharFolha();
+    await recarregarListas();
+    toast(`${escolhido.nome} adicionado.`);
+  } catch (err) {
+    $('aviso-sim').textContent = err.message;
+    $('aviso-sim').hidden = false;
+  } finally { btn.disabled = false; }
+});
+$('sim-ciente').addEventListener('change', () => ($('aviso-sim').hidden = true));
+// Avaliar uma das opções sugeridas: mesma posologia, outro medicamento.
+$('sim-opcoes').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-opcao]');
+  if (!b) return;
+  const o = opcoesAtuais[Number(b.dataset.opcao)];
+  escolhido = { id: o.medicamento_id, nome: o.nome, principios: o.principios.join(', '), apresentacao: '' };
+  $('esc-nome').textContent = o.nome;
+  $('esc-info').textContent = o.principios.join(', ');
+  rxPendente = { ...rxPendente, medicamento_id: o.medicamento_id, dose_mg: null };
+  $('dose').value = '';
+  b.disabled = true;
+  try { mostrarSimulacao(await api(`/pacientes/${eu.paciente_id}/simular`, { metodo: 'POST', corpo: rxPendente })); toast(`Avaliando ${o.nome}. Confirme a dose com o médico.`); }
+  catch (err) { toast(err.message); b.disabled = false; }
+});
+
+// ---------- início ----------
+const dataHoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+$('data').textContent = dataHoje[0].toUpperCase() + dataHoje.slice(1);
+carregar().then(() => {
+  if (new URLSearchParams(location.search).has('novo')) {
+    history.replaceState(null, '', '/app');
+    toast('Conta criada! Agora adicione seus medicamentos.');
+  }
+}).catch((err) => { if (err.status !== 401) toast(err.message); });
+</script>
+</body>
+</html>

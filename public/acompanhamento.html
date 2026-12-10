@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<script src="/js/tema.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YNA · Acompanhamento do paciente</title>
+<link rel="icon" type="image/png" href="/assets/logo-yna.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/yna.css">
+<style>
+.barra-topo{display:flex;align-items:center;gap:6px;padding:12px 12px 0}
+.barra-topo h1{font-size:18px;flex:1}
+.barra-topo .tema-botao{margin-right:8px;width:40px;height:40px}
+.carregando{padding:60px 20px;text-align:center;color:var(--suave)}
+.pagina{display:grid;gap:16px;padding:16px 16px 40px}
+.cartao{background:var(--sup);border:1px solid var(--borda);border-radius:20px;padding:18px}
+.cartao>h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.cartao>h2 small{font:500 13px var(--b);color:var(--suave);margin-left:auto}
+.cartao>.sub{font-size:13.5px;color:var(--suave);margin-top:4px;line-height:1.45}
+
+/* paciente */
+.paciente{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(150deg,var(--marca),var(--marca-2));color:#fff;border:0;position:relative;overflow:hidden}
+.paciente::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;border:44px solid rgba(255,255,255,.05);right:-120px;top:-160px}
+.paciente .anel b{color:#fff}
+.paciente .anel circle:first-child{stroke:rgba(255,255,255,.14)}
+.paciente h1{font-size:24px;color:#fff}
+.paciente .linha{font-size:14px;color:rgba(255,255,255,.78);margin-top:2px}
+.paciente .chips-pac{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.paciente .tag{background:rgba(255,255,255,.12);color:#fff}
+.paciente .tag.alergia{background:rgba(255,120,110,.22)}
+.paciente .faixa{display:inline-block;margin-top:6px;font:700 13px var(--t);padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14)}
+
+/* esquema e cenário */
+.meds{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.med{border:1.5px solid var(--borda);border-radius:14px;padding:12px 12px 12px 14px;transition:border-color .2s,background .2s,opacity .2s}
+.med__topo{display:flex;gap:10px;align-items:flex-start}
+.med__nome{flex:1;min-width:0}
+.med__nome b{display:block;font-size:15px}
+.med__nome small{display:block;font-size:12.5px;color:var(--suave);margin-top:1px}
+.med__poso{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.med__acoes{display:flex;gap:4px;flex:none}
+.mini{height:32px;padding:0 10px;border-radius:9px;border:1.5px solid var(--borda);background:var(--sup);color:var(--roxo);font:600 12.5px var(--b);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.mini:hover{border-color:var(--lilas);background:var(--lilas-3)}
+.mini[aria-pressed=true]{background:var(--acao);border-color:var(--acao);color:#fff}
+.med.retirado{opacity:.55;background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--borda) 40%,transparent) 8px 9px)}
+.med.retirado .med__nome b{text-decoration:line-through}
+.med.mudou{border-color:var(--acao);background:color-mix(in srgb,var(--lilas-3) 60%,transparent)}
+.med .novo-nome{font-size:13px;color:var(--roxo);font-weight:600;margin-top:4px}
+.ajuste{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-top:10px;align-items:end}
+.ajuste label{font-size:12px;color:var(--suave);display:grid;gap:4px}
+.ajuste input{height:40px;border-radius:10px;font-size:14px;padding:0 10px}
+.ajuste .mini{height:40px}
+.adicionar{margin-top:12px;position:relative}
+.adicionar input{height:44px;border-radius:12px;font-size:14px;padding-left:40px}
+.adicionar svg{position:absolute;left:12px;top:22px;transform:translateY(-50%);width:18px;height:18px;color:var(--suave)}
+.adicionar ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;max-height:220px;overflow:auto}
+.adicionar li button{width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:1.5px solid var(--borda);background:var(--sup);color:var(--ink);font:500 14px var(--b);cursor:pointer}
+.adicionar li button:hover{border-color:var(--lilas);background:var(--lilas-3)}
+.adicionar li small{display:block;color:var(--suave);font-size:12px}
+
+/* simulador */
+.simulador{position:relative;border:1.5px solid var(--lilas);background:linear-gradient(180deg,color-mix(in srgb,var(--lilas-3) 70%,var(--sup)),var(--sup) 60%)}
+.placar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:14px;text-align:center}
+.placar .lado{display:grid;justify-items:center;gap:6px}
+.placar .lado span{font-size:12.5px;color:var(--suave);font-weight:500}
+.placar .seta{display:grid;justify-items:center;gap:2px;font:700 18px var(--t)}
+.placar .seta svg{width:26px;height:26px;color:var(--suave)}
+.delta.pos{color:var(--ok)} .delta.neg{color:var(--s-contra)} .delta.zero{color:var(--suave)}
+.mudancas{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mudanca{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 6px 0 12px;border-radius:999px;background:var(--acao);color:#fff;font-size:12.5px;font-weight:600}
+.mudanca button{width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:14px;line-height:1}
+.efeitos{display:grid;gap:6px;margin-top:14px;list-style:none;padding:0}
+.efeitos li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.4}
+.efeitos li::before{content:'';flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:center/12px no-repeat}
+.efeitos .sai::before{background-color:var(--ok-bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f7a4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")}
+.efeitos .entra::before{background-color:var(--s-contra-bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b42318' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 6v8M12 18h.01'/%3E%3C/svg%3E")}
+.efeitos .sai span:first-child{text-decoration:line-through;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.sim-vazio{margin-top:12px;font-size:14px;color:var(--suave);line-height:1.5;padding:14px;border-radius:14px;border:1.5px dashed var(--borda)}
+.sim-botoes{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sim-botoes .btn{height:46px;font-size:14.5px;flex:1;min-width:180px}
+
+/* alertas com ações */
+.alerta .acoes-alerta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--borda)}
+.alternativas{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.alt{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px;border-radius:14px;background:var(--lilas-3);animation:entraAlt .35s cubic-bezier(.2,.8,.2,1) both}
+.alt:nth-child(2){animation-delay:.05s}.alt:nth-child(3){animation-delay:.1s}.alt:nth-child(4){animation-delay:.15s}
+@keyframes entraAlt{from{opacity:0;transform:translateY(6px)}}
+.alt b{font-size:14.5px}
+.alt small{display:block;font-size:12.5px;color:var(--suave);margin-top:2px;line-height:1.4}
+.alt .ganho{font:700 15px var(--t);color:var(--ok);white-space:nowrap;text-align:right}
+.alt .ganho small{font:500 11.5px var(--b);color:var(--suave)}
+.alt .acoes-alt{grid-column:1/-1;display:flex;gap:6px}
+.alt-vazio{font-size:13.5px;color:var(--suave);margin-top:10px;line-height:1.45}
+
+/* evolução */
+.grafico{position:relative;margin-top:12px}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .dica-g{position:absolute;pointer-events:none;background:var(--ink);color:var(--sup);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:240px;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .15s}
+.grafico .dica-g b{font:700 15px var(--t)}
+.grafico .dica-g.ver{opacity:1}
+.dados-g{margin-top:10px;font-size:13px}
+.dados-g summary{cursor:pointer;color:var(--roxo);font-weight:600}
+.dados-g table{width:100%;border-collapse:collapse;margin-top:8px}
+.dados-g td,.dados-g th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
+.dados-g th{color:var(--suave);font-weight:500}
+
+/* intervenções */
+.linha-tempo{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:0}
+.iv{position:relative;padding:0 0 18px 26px}
+.iv::before{content:'';position:absolute;left:6px;top:8px;bottom:-4px;width:2px;background:var(--borda)}
+.iv:last-child::before{display:none}
+.iv::after{content:'';position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:var(--sup);border:3px solid var(--acao)}
+.iv.resolvida::after{background:var(--ok);border-color:var(--ok)}
+.iv__topo{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.iv__topo b{font-size:14.5px}
+.iv__quando{font-size:12.5px;color:var(--suave)}
+.iv__visto{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;padding:3px 10px 3px 8px;border-radius:99px;background:var(--lilas-3);color:var(--roxo-3)}
+.iv__visto::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;animation:visto-pisca 1.6s ease-in-out infinite}
+.iv__visto.sim{background:var(--ok-bg);color:var(--ok)}
+.iv__visto.sim::before{animation:none}
+@keyframes visto-pisca{50%{opacity:.3}}
+.avatar-m{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--sup);font:700 13px var(--t);text-decoration:none;margin-right:8px;flex:none}
+.avatar-m.com-foto{background:center/cover no-repeat var(--lilas-3);color:transparent}
+.previa{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--lilas-3);font-size:13.5px;line-height:1.45;color:var(--ink);transition:opacity .25s}
+.previa .foto-pessoa{width:40px;height:40px;font-size:14px}
+.previa b{display:block;font-size:14px;color:var(--roxo)}
+.previa.inativa{opacity:.6}
+.st-iv{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--s-mod-bg);color:var(--s-mod)}
+.st-iv.resolvida{background:var(--ok-bg);color:var(--ok)}
+.iv p{font-size:14px;line-height:1.45;margin-top:4px}
+.iv .ref{font-size:13px;color:var(--suave);margin-top:4px}
+.iv ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.iv .indice-iv{font-size:13px;margin-top:6px;color:var(--suave)}
+.iv .indice-iv b{color:var(--ink)}
+.iv .mini{margin-top:8px}
+
+/* folha de intervenção */
+.form-iv{display:grid;gap:16px;margin-top:8px}
+.form-iv select,.form-iv textarea{width:100%;border:1.5px solid var(--borda);border-radius:12px;padding:10px 12px;font:15px var(--b);background:var(--sup);color:var(--ink)}
+.form-iv textarea{min-height:96px;resize:vertical}
+.form-iv .chips span{min-height:40px;font-size:14px}
+.aplicar-box{padding:12px 14px;border-radius:14px;background:var(--lilas-3)}
+.aplicar-box ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+
+@media(min-width:900px){
+  .pagina{max-width:1240px;margin:0 auto;padding:28px 32px 56px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 24px;align-items:start}
+  .paciente{grid-column:1/-1;grid-template-columns:auto 1fr auto;padding:24px 28px}
+  .col{display:grid;gap:20px;align-content:start}
+  .cartao{padding:22px}
+}
+@media(max-width:899px){.col{display:contents}.s-esq{order:1}.simulador{order:2}.s-alt{order:3}.s-evol{order:4}.s-iv{order:5}}
+</style>
+<link rel="stylesheet" href="/css/efeitos.css">
+<link rel="stylesheet" href="/css/tema.css">
+<script src="/js/efeitos.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topo-desk">
+    <a href="/painel"><img src="/assets/logo-yna.png" alt="YNA"></a>
+    <nav aria-label="Principal"><a href="/painel">Meus pacientes</a><a href="#" aria-current="page" id="nav-pac">Acompanhamento</a></nav>
+    <div class="usuario"><b id="nome-desk"></b><button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button><a class="avatar" id="avatar-desk" href="/perfil-farmaceutico" aria-label="Meu perfil profissional" title="Meu perfil"></a></div>
+  </header>
+  <header class="barra-topo so-mobile">
+    <a class="icone" href="/painel" aria-label="Voltar aos pacientes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </a>
+    <h1>Acompanhamento</h1>
+    <button class="tema-botao" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <a class="avatar avatar-m" id="avatar-m" href="/perfil-farmaceutico" aria-label="Meu perfil profissional" title="Meu perfil"></a>
+  </header>
+
+  <main class="rolagem" id="rolagem">
+    <p class="carregando" id="carregando">Carregando o paciente…</p>
+    <div class="pagina" id="pagina" hidden>
+      <section class="cartao paciente" id="cab-paciente" aria-label="Paciente"></section>
+
+      <div class="col">
+        <section class="cartao s-esq" aria-labelledby="t-esquema">
+          <h2 id="t-esquema">Esquema atual <small id="n-meds"></small></h2>
+          <p class="sub">Use os botões para montar um cenário: retirar, ajustar ou adicionar. Nada muda para o paciente até você registrar a intervenção.</p>
+          <ul class="meds" id="meds"></ul>
+          <div class="adicionar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <input id="busca-add" type="search" placeholder="Adicionar ao cenário: buscar medicamento" autocomplete="off" aria-label="Adicionar medicamento ao cenário">
+            <ul id="res-add"></ul>
+          </div>
+        </section>
+
+        <section class="cartao s-evol" aria-labelledby="t-evol">
+          <h2 id="t-evol">Evolução do Índice de Segurança</h2>
+          <p class="sub">Um ponto a cada mudança: início do acompanhamento, alterações no esquema e intervenções.</p>
+          <div class="grafico" id="grafico"></div>
+          <details class="dados-g"><summary>Ver os dados</summary><div id="tabela-g"></div></details>
+        </section>
+
+        <section class="cartao s-iv" aria-labelledby="t-iv">
+          <h2 id="t-iv">Intervenções <small id="n-iv"></small></h2>
+          <ul class="linha-tempo" id="intervencoes"></ul>
+          <button class="btn sec" type="button" id="nova-iv" style="margin-top:6px;height:46px;font-size:14.5px">Registrar intervenção</button>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="cartao simulador" aria-labelledby="t-sim" aria-live="polite">
+          <h2 id="t-sim">Simulador “E se?”</h2>
+          <div id="sim"></div>
+        </section>
+
+        <section class="s-alt" aria-labelledby="t-alertas">
+          <h2 id="t-alertas" style="font-size:18px;margin:4px 2px 12px">Alertas do esquema atual</h2>
+          <ul class="alertas" id="alertas"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="veu" id="veu"></div>
+  <section class="folha" id="folha-iv" role="dialog" aria-modal="true" aria-labelledby="t-folha" aria-hidden="true">
+    <div class="folha__cab">
+      <div class="alca"></div>
+      <button class="icone fechar" type="button" data-fechar aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="t-folha">Registrar intervenção</h2>
+      <p class="sub">Fica no histórico do paciente e no painel.</p>
+    </div>
+    <div class="folha__corpo">
+      <form class="form-iv" id="form-iv" novalidate>
+        <div class="campo">
+          <label for="iv-achado">Sobre qual alerta?</label>
+          <select id="iv-achado"></select>
+        </div>
+        <fieldset class="campo" style="border:0;padding:0;margin:0">
+          <legend class="rotulo" style="margin-bottom:8px">Conduta</legend>
+          <div class="chips" id="iv-condutas"></div>
+        </fieldset>
+        <div class="campo">
+          <label for="iv-nota">Mensagem e anotação <span class="dica">(o paciente também lê)</span></label>
+          <textarea id="iv-nota" maxlength="1000" placeholder="Ex.: Contatei o Dr. Silva; ele aprovou trocar o ibuprofeno por paracetamol 750 mg."></textarea>
+        </div>
+        <div class="aplicar-box" id="iv-aplicar-box" hidden>
+          <label class="check"><input type="checkbox" id="iv-aplicar"><span><b>Aplicar o cenário no esquema do paciente</b> (o paciente verá a lista atualizada)</span></label>
+          <ul id="iv-mudancas"></ul>
+        </div>
+        <label class="check"><input type="checkbox" id="iv-resolvida"><span>Marcar como resolvida</span></label>
+        <div class="previa" id="iv-previa" aria-live="polite"></div>
+        <p class="aviso" id="iv-aviso" role="alert" hidden></p>
+        <button class="btn prim" type="submit" id="iv-salvar">Registrar intervenção</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { api, esc, toast } from '/js/api.js';
+import { cardAchado, anel, selo } from '/js/sad.js';
+import { iniciais, pintarAvatar, fotoPessoa } from '/js/conta.js';
+
+const $ = (id) => document.getElementById(id);
+const pid = Number(new URLSearchParams(location.search).get('id'));
+const CONDUTAS = {
+  orientacao: 'Orientei o paciente', contato_prescritor: 'Contatei o prescritor', troca: 'Troca de medicamento',
+  suspensao: 'Suspensão de medicamento', ajuste_dose: 'Ajuste de dose ou horário', monitorar: 'Monitorar', sem_acao: 'Avaliado, sem ação necessária',
+};
+const fmtDose = (mg) => (mg == null ? '' : `${Number(mg).toLocaleString('pt-BR')} mg`);
+const fmtData = (s) => new Date(s.replace(' ', 'T')).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+const fmtDataHora = (s) => new Date(s.replace(' ', 'T')).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+let perfil, meds = [], analise, historico = [], intervencoes = [];
+// Cenário em montagem: retirar, ajustar, trocar e adicionar.
+const cen = { remover: new Set(), alterar: new Map(), trocar: new Map(), adicionar: [] };
+let resultadoSim = null, abertoAlt = null;
+
+// ---------- carregar ----------
+async function carregar() {
+  [perfil, meds, analise, historico, intervencoes] = await Promise.all([
+    api(`/pacientes/${pid}`), api(`/pacientes/${pid}/prescricoes`), api(`/pacientes/${pid}/analise`),
+    api(`/pacientes/${pid}/historico`), api(`/pacientes/${pid}/intervencoes`),
+  ]);
+  document.title = `YNA · ${perfil.nome}`;
+  $('nav-pac').textContent = perfil.nome;
+  desenharPaciente(); desenharMeds(); desenharAlertas(); desenharGrafico(); desenharIntervencoes();
+  await simular();
+}
+
+function desenharPaciente() {
+  const a = analise.adesao.d7;
+  const ad = a.percentual == null ? 'sem doses registradas' : `adesão ${a.percentual}% em 7 dias`;
+  $('cab-paciente').innerHTML = `
+    ${anel(analise.indice.valor, analise.indice.faixa, 96, 10)}
+    <div>
+      <h1>${esc(perfil.nome)}</h1>
+      <p class="linha">${perfil.idade != null ? `${esc(perfil.idade)} anos · ` : ''}${perfil.peso_kg != null ? `${esc(perfil.peso_kg)} kg · ` : ''}${esc(meds.length)} medicamentos · ${esc(ad)}</p>
+      <div class="chips-pac">
+        ${perfil.comorbidades.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}
+        ${perfil.alergias.map((c) => `<span class="tag alergia">Alergia: ${esc(c)}</span>`).join('')}
+        ${perfil.limitacao_visual ? '<span class="tag">Usa letras maiores</span>' : ''}
+      </div>
+    </div>
+    <div class="so-desk" style="text-align:right;position:relative;z-index:1">
+      <span class="faixa">${esc(analise.indice.rotulo)}</span>
+      <p class="linha" style="margin-top:8px">${esc(analise.indice.formula)}</p>
+    </div>`;
+}
+
+// ---------- esquema e cenário ----------
+function desenharMeds() {
+  $('n-meds').textContent = `${meds.length} ${meds.length === 1 ? 'item' : 'itens'}`;
+  const linhas = meds.map((m) => {
+    const ret = cen.remover.has(m.id), alt = cen.alterar.get(m.id), tr = cen.trocar.get(m.id);
+    const poso = alt || m;
+    return `<li class="med${ret ? ' retirado' : ''}${alt || tr ? ' mudou' : ''}" data-id="${m.id}">
+      <div class="med__topo">
+        <div class="med__nome"><b>${esc(m.nome)}</b><small>${esc(m.principios)}</small>
+          ${tr ? `<div class="novo-nome">→ trocar por ${esc(tr.nome)}</div>` : ''}</div>
+        <div class="med__acoes">
+          <button type="button" class="mini" data-ajustar="${m.id}" aria-pressed="${!!alt}"${ret ? ' disabled' : ''}>Ajustar</button>
+          <button type="button" class="mini" data-retirar="${m.id}" aria-pressed="${ret}">${ret ? 'Retirado' : 'Retirar'}</button>
+        </div>
+      </div>
+      <div class="med__poso">
+        ${poso.dose_mg != null ? `<span class="tag">${esc(fmtDose(poso.dose_mg))}</span>` : ''}
+        ${poso.se_necessario ? '<span class="tag">Quando precisar</span>' : poso.horarios.map((h) => `<span class="tag">${esc(h)}</span>`).join('')}
+      </div>
+    </li>`;
+  });
+  const novos = cen.adicionar.map((n, i) => `<li class="med mudou">
+      <div class="med__topo"><div class="med__nome"><b>${esc(n.nome)}</b><small>Novo no cenário · ${esc(fmtDose(n.dose_mg) || 'dose não informada')} · ${esc(n.horarios.join(', '))}</small></div>
+      <div class="med__acoes"><button type="button" class="mini" data-tirar-novo="${i}">Remover</button></div></div></li>`);
+  $('meds').innerHTML = [...linhas, ...novos].join('') || '<li class="sim-vazio">Nenhum medicamento na lista.</li>';
+}
+
+$('meds').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-retirar]'), a = e.target.closest('[data-ajustar]'), n = e.target.closest('[data-tirar-novo]');
+  if (r) {
+    const id = Number(r.dataset.retirar);
+    cen.remover.has(id) ? cen.remover.delete(id) : (cen.remover.add(id), cen.alterar.delete(id), cen.trocar.delete(id));
+    return mudou();
+  }
+  if (n) { cen.adicionar.splice(Number(n.dataset.tirarNovo), 1); return mudou(); }
+  if (a) {
+    const id = Number(a.dataset.ajustar);
+    if (cen.alterar.has(id)) { cen.alterar.delete(id); return mudou(); }
+    const li = a.closest('.med');
+    if (li.querySelector('.ajuste')) return li.querySelector('.ajuste').remove();
+    const m = meds.find((x) => x.id === id);
+    li.insertAdjacentHTML('beforeend', `<div class="ajuste">
+      <label>Dose (mg)<input type="number" min="0.001" step="any" value="${m.dose_mg ?? ''}" data-c="dose"></label>
+      <label>Horários (ex.: 08:00, 20:00)<input value="${esc(m.horarios.join(', '))}" data-c="horas" placeholder="vazio = quando precisar"></label>
+      <button type="button" class="mini" data-ok="${id}">Simular</button></div>`);
+    li.querySelector('[data-c=dose]').focus();
+  }
+  const ok = e.target.closest('[data-ok]');
+  if (ok) {
+    const id = Number(ok.dataset.ok), li = ok.closest('.med');
+    const dose = li.querySelector('[data-c=dose]').value;
+    const horas = li.querySelector('[data-c=horas]').value.split(/[,;\s]+/).filter(Boolean).map((h) => (/^\d{1,2}$/.test(h) ? `${h.padStart(2, '0')}:00` : h.padStart(5, '0')));
+    if (horas.some((h) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(h))) return toast('Use horários no formato 08:00, separados por vírgula.');
+    cen.alterar.set(id, { id, dose_mg: dose === '' ? null : Number(dose), vezes_dia: Math.max(1, horas.length), horarios: [...new Set(horas)].sort(), se_necessario: !horas.length });
+    mudou();
+  }
+});
+
+let tBusca;
+$('busca-add').addEventListener('input', () => {
+  clearTimeout(tBusca);
+  const q = $('busca-add').value.trim();
+  if (q.length < 2) { $('res-add').innerHTML = ''; return; }
+  tBusca = setTimeout(async () => {
+    const r = await api(`/medicamentos?busca=${encodeURIComponent(q)}`);
+    $('res-add').innerHTML = r.slice(0, 8).map((m) => `<li><button type="button" data-add='${esc(JSON.stringify({ id: m.id, nome: m.nome }))}'>${esc(m.nome)}<small>${esc(m.principios)}</small></button></li>`).join('');
+  }, 220);
+});
+$('res-add').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-add]');
+  if (!b) return;
+  const m = JSON.parse(b.dataset.add);
+  cen.adicionar.push({ medicamento_id: m.id, nome: m.nome, dose_mg: null, vezes_dia: 1, horarios: ['08:00'], se_necessario: false });
+  $('busca-add').value = ''; $('res-add').innerHTML = '';
+  mudou();
+});
+
+const vazio = () => !cen.remover.size && !cen.alterar.size && !cen.trocar.size && !cen.adicionar.length;
+const corpoCenario = () => ({
+  remover: [...cen.remover],
+  alterar: [...cen.alterar.values()],
+  trocar: [...cen.trocar.values()].map((t) => ({ id: t.id, medicamento_id: t.medicamento_id })),
+  adicionar: cen.adicionar.map(({ nome, ...n }) => n),
+});
+function descreverCenario() {
+  const nome = (id) => meds.find((m) => m.id === id)?.nome;
+  return [
+    ...[...cen.remover].map((id) => ({ txt: `Retirar ${nome(id)}`, tipo: 'remover', id })),
+    ...[...cen.trocar.values()].map((t) => ({ txt: `${nome(t.id)} → ${t.nome}`, tipo: 'trocar', id: t.id })),
+    ...[...cen.alterar.values()].map((a) => ({ txt: `Ajustar ${nome(a.id)}`, tipo: 'alterar', id: a.id })),
+    ...cen.adicionar.map((n, i) => ({ txt: `Adicionar ${n.nome}`, tipo: 'adicionar', id: i })),
+  ];
+}
+
+let tSim;
+function mudou() { desenharMeds(); clearTimeout(tSim); tSim = setTimeout(simular, 150); }
+
+async function simular() {
+  const atual = analise.indice;
+  if (vazio()) {
+    resultadoSim = null;
+    $('sim').innerHTML = `<p class="sim-vazio">Monte um cenário no esquema ao lado (ou use <b>Ver alternativas</b> num alerta) para ver, antes de decidir, como o Índice de Segurança e os alertas mudariam. O índice atual é <b>${esc(atual.valor)}</b> (${esc(atual.rotulo)}).</p>`;
+    return;
+  }
+  try {
+    resultadoSim = await api(`/pacientes/${pid}/cenario`, { metodo: 'POST', corpo: corpoCenario() });
+  } catch (err) { $('sim').innerHTML = `<p class="aviso">${esc(err.message)}</p>`; return; }
+  const r = resultadoSim, d = r.delta;
+  $('sim').innerHTML = `
+    <div class="placar">
+      <div class="lado">${anel(r.antes.indice.valor, r.antes.indice.faixa, 84, 9)}<span>Hoje</span></div>
+      <div class="seta">${SETA}<span class="delta ${d > 0 ? 'pos' : d < 0 ? 'neg' : 'zero'}">${d > 0 ? '+' : ''}${esc(d)}</span></div>
+      <div class="lado">${anel(r.depois.indice.valor, r.depois.indice.faixa, 84, 9)}<span>Com o cenário</span></div>
+    </div>
+    <div class="mudancas">${descreverCenario().map((c) => `<span class="mudanca">${esc(c.txt)}<button type="button" data-desfazer="${c.tipo}:${c.id}" aria-label="Desfazer ${esc(c.txt)}">×</button></span>`).join('')}</div>
+    <ul class="efeitos">
+      ${r.resolvidos.map((a) => `<li class="sai"><span>${esc(a.titulo)}</span> ${selo(a.severidade)}</li>`).join('')}
+      ${r.novos.map((a) => `<li class="entra"><span>Novo: ${esc(a.titulo)}</span> ${selo(a.severidade)}</li>`).join('')}
+      ${!r.resolvidos.length && !r.novos.length ? '<li style="color:var(--suave)">Nenhum alerta muda com este cenário.</li>' : ''}
+    </ul>
+    <div class="sim-botoes">
+      <button class="btn prim" type="button" id="registrar-cen">Registrar intervenção com este cenário</button>
+      <button class="btn ter" type="button" id="limpar-cen" style="flex:0 0 auto;min-width:0;padding:0 18px">Limpar</button>
+    </div>`;
+  $('registrar-cen').addEventListener('click', () => abrirIntervencao({ aplicar: true }));
+  $('limpar-cen').addEventListener('click', () => { limparCenario(); mudou(); });
+}
+function limparCenario() { cen.remover.clear(); cen.alterar.clear(); cen.trocar.clear(); cen.adicionar.length = 0; }
+$('sim').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-desfazer]');
+  if (!b) return;
+  const [tipo, id] = b.dataset.desfazer.split(':');
+  if (tipo === 'remover') cen.remover.delete(Number(id));
+  if (tipo === 'trocar') cen.trocar.delete(Number(id));
+  if (tipo === 'alterar') cen.alterar.delete(Number(id));
+  if (tipo === 'adicionar') cen.adicionar.splice(Number(id), 1);
+  mudou();
+});
+
+// ---------- alertas e alternativas ----------
+function desenharAlertas() {
+  $('alertas').innerHTML = analise.achados.length
+    ? analise.achados.map((a) => cardAchado(a, { tecnico: true }).replace(/<\/li>\s*$/, `
+      <div class="acoes-alerta">
+        ${a.pilar !== 'adesao' ? `<button type="button" class="mini" data-alt="${esc(a.id)}">Ver alternativas</button>` : ''}
+        <button type="button" class="mini" data-iv="${esc(a.id)}">Registrar intervenção</button>
+      </div>
+      <div class="alt-area" data-area="${esc(a.id)}"></div></li>`)).join('')
+    : '<li class="sim-vazio" style="list-style:none">Nenhum alerta no esquema atual.</li>';
+}
+
+$('alertas').addEventListener('click', async (e) => {
+  const bAlt = e.target.closest('[data-alt]'), bIv = e.target.closest('[data-iv]');
+  const bSim = e.target.closest('[data-sim-alt]'), bApl = e.target.closest('[data-apl-alt]');
+  if (bIv) return abrirIntervencao({ achado: bIv.dataset.iv });
+  if (bAlt) {
+    const id = bAlt.dataset.alt;
+    const area = document.querySelector(`[data-area="${CSS.escape(id)}"]`);
+    if (area.innerHTML) { area.innerHTML = ''; bAlt.setAttribute('aria-pressed', 'false'); return; }
+    bAlt.setAttribute('aria-pressed', 'true');
+    area.innerHTML = '<p class="alt-vazio">Testando opções no motor…</p>';
+    try {
+      const r = await api(`/pacientes/${pid}/alternativas?achado=${encodeURIComponent(id)}`);
+      abertoAlt = { achado: id, lista: r.alternativas };
+      area.innerHTML = r.alternativas.length ? `<ul class="alternativas">${r.alternativas.map((x, i) => `
+        <li class="alt">
+          <div><b>${x.tipo === 'trocar' ? `Trocar ${esc(x.sai.nome)} por ${esc(x.entra.nome)}` : `Suspender ${esc(x.sai.nome)}`}</b>
+            <small>${x.finalidade ? `Mesma finalidade: ${esc(x.finalidade)}. ` : ''}Resolve ${x.resolvidos.length} ${x.resolvidos.length === 1 ? 'alerta' : 'alertas'}${x.novos.length ? `; cria ${x.novos.length} ${x.novos.length === 1 ? 'alerta leve ou moderado' : 'alertas leves ou moderados'}` : ''}.${x.tipo === 'trocar' ? ' Dose a definir pelo prescritor.' : ' Avalie se o tratamento pode ser interrompido.'}</small></div>
+          <div class="ganho">${esc(x.indice_antes)} → ${esc(x.indice_depois)}<small>+${esc(x.delta)} no índice</small></div>
+          <div class="acoes-alt"><button type="button" class="mini" data-sim-alt="${i}">Simular</button><button type="button" class="mini" data-apl-alt="${i}">Registrar e aplicar</button></div>
+        </li>`).join('')}</ul>` : '<p class="alt-vazio">Nenhuma troca da mesma finalidade resolve este alerta sem criar outro grave. Considere ajustar a dose, monitorar ou discutir com o prescritor.</p>';
+      area.dataset.achado = id;
+    } catch (err) { area.innerHTML = `<p class="aviso">${esc(err.message)}</p>`; }
+    return;
+  }
+  if (bSim || bApl) {
+    const area = e.target.closest('.alt-area');
+    const lista = abertoAlt?.achado === area.dataset.achado ? abertoAlt.lista : null;
+    const x = lista?.[Number((bSim || bApl).dataset.simAlt ?? (bSim || bApl).dataset.aplAlt)];
+    if (!x) return;
+    limparCenario();
+    if (x.tipo === 'trocar') cen.trocar.set(x.sai.id, { id: x.sai.id, medicamento_id: x.entra.medicamento_id, nome: x.entra.nome });
+    else cen.remover.add(x.sai.id);
+    desenharMeds();
+    await simular();
+    if (bApl) abrirIntervencao({ achado: area.dataset.achado, aplicar: true, conduta: x.tipo === 'trocar' ? 'troca' : 'suspensao' });
+    else { document.querySelector('.simulador').scrollIntoView({ behavior: 'smooth', block: 'start' }); toast('Cenário montado no simulador.'); }
+  }
+});
+
+// ---------- evolução do índice (linha em degraus: o índice muda em eventos) ----------
+function desenharGrafico() {
+  const pts = historico.map((h) => ({ t: new Date(h.em.replace(' ', 'T')).getTime(), v: h.valor, motivo: h.motivo, em: h.em }));
+  const agora = Date.now();
+  if (!pts.length) { $('grafico').innerHTML = '<p class="sim-vazio">Ainda sem histórico.</p>'; $('tabela-g').innerHTML = ''; return; }
+  const W = Math.max(320, $('grafico').clientWidth || 520), H = 220, m = { l: 34, r: 64, t: 12, b: 28 };
+  const t0 = Math.min(pts[0].t, agora - 864e5), t1 = agora;
+  const x = (t) => m.l + ((t - t0) / (t1 - t0 || 1)) * (W - m.l - m.r);
+  const y = (v) => m.t + (1 - v / 100) * (H - m.t - m.b);
+  const faixa = (a, b, cor, rot) => `<rect x="${m.l}" y="${y(b)}" width="${W - m.l - m.r}" height="${y(a) - y(b)}" fill="${cor}" opacity=".5"/>
+    <text x="${W - m.r + 8}" y="${(y(a) + y(b)) / 2 + 4}" font-size="11.5" fill="var(--suave)">${rot}</text>`;
+  let d = `M${x(pts[0].t)},${y(pts[0].v)}`;
+  for (let i = 1; i < pts.length; i++) d += ` H${x(pts[i].t)} V${y(pts[i].v)}`;
+  d += ` H${x(t1)}`;
+  const ticks = [0, 60, 85, 100];
+  const datas = [t0, (t0 + t1) / 2, t1];
+  $('grafico').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do Índice de Segurança de ${esc(pts[0].v)} para ${esc(pts.at(-1).v)}">
+      ${faixa(85, 100, 'var(--ok-bg)', 'Bom')}${faixa(60, 85, 'var(--s-mod-bg)', 'Atenção')}${faixa(0, 60, 'var(--s-contra-bg)', 'Risco')}
+      ${ticks.map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--borda)" stroke-width="1"/><text x="${m.l - 8}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="var(--suave)">${v}</text>`).join('')}
+      ${datas.map((t, i) => `<text x="${x(t)}" y="${H - 8}" font-size="11" text-anchor="${['start', 'middle', 'end'][i]}" fill="var(--suave)">${i === 2 ? 'hoje' : new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</text>`).join('')}
+      <path d="${d}" fill="none" stroke="var(--acao)" stroke-width="2.5" stroke-linejoin="round"/>
+      ${pts.map((p, i) => `<circle cx="${x(p.t)}" cy="${y(p.v)}" r="5" fill="var(--acao)" stroke="var(--sup)" stroke-width="2.5"/>
+        <circle cx="${x(p.t)}" cy="${y(p.v)}" r="16" fill="transparent" data-pt="${i}" style="cursor:pointer" tabindex="0" aria-label="${esc(fmtDataHora(p.em))}: ${esc(p.v)}"/>`).join('')}
+      <text x="${x(t1) - 10}" y="${y(pts.at(-1).v) - 10}" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="end">${esc(pts.at(-1).v)}</text>
+    </svg>
+    <div class="dica-g" id="dica-g"></div>`;
+  const dica = $('dica-g'), svg = $('grafico').querySelector('svg');
+  const mostrar = (el) => {
+    const p = pts[Number(el.dataset.pt)];
+    const r = svg.getBoundingClientRect(), k = r.width / W;
+    dica.innerHTML = `<b>${esc(p.v)}</b> · ${esc(fmtDataHora(p.em))}<br>${esc(p.motivo || '')}`;
+    dica.style.left = `${x(p.t) * k}px`; dica.style.top = `${y(p.v) * k}px`;
+    dica.classList.add('ver');
+  };
+  svg.querySelectorAll('[data-pt]').forEach((c) => {
+    c.addEventListener('pointerenter', () => mostrar(c)); c.addEventListener('focus', () => mostrar(c));
+    c.addEventListener('pointerleave', () => dica.classList.remove('ver')); c.addEventListener('blur', () => dica.classList.remove('ver'));
+  });
+  $('tabela-g').innerHTML = `<table><thead><tr><th>Quando</th><th>Índice</th><th>Motivo</th></tr></thead><tbody>${
+    [...pts].reverse().map((p) => `<tr><td>${esc(fmtDataHora(p.em))}</td><td><b>${esc(p.v)}</b></td><td>${esc(p.motivo || '')}</td></tr>`).join('')}</tbody></table>`;
+}
+let tRes; addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => historico.length && desenharGrafico(), 200); });
+
+// ---------- intervenções ----------
+function desenharIntervencoes() {
+  const ab = intervencoes.filter((i) => i.status === 'aberta').length;
+  $('n-iv').textContent = intervencoes.length ? `${intervencoes.length} no total · ${ab} ${ab === 1 ? 'aberta' : 'abertas'}` : '';
+  $('intervencoes').innerHTML = intervencoes.length ? intervencoes.map((i) => `
+    <li class="iv ${esc(i.status)}">
+      <div class="iv__topo"><b>${esc(i.conduta_rotulo)}</b><span class="st-iv ${esc(i.status)}">${i.status === 'resolvida' ? 'Resolvida' : 'Aberta'}</span><span class="iv__quando">${esc(fmtDataHora(i.criada_em))} · ${esc(i.farmaceutico || '')}</span></div>
+      ${i.achado_titulo ? `<p class="ref">Alerta: ${esc(i.achado_titulo)} ${i.severidade ? selo(i.severidade) : ''}</p>` : ''}
+      ${i.nota ? `<p>${esc(i.nota)}</p>` : ''}
+      ${i.mudancas.length ? `<ul>${i.mudancas.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+      ${i.mudancas.length || i.nota ? `<span class="iv__visto${i.vista_paciente_em ? ' sim' : ''}">${i.vista_paciente_em ? `Paciente leu o aviso em ${esc(fmtDataHora(i.vista_paciente_em))}` : 'Aviso enviado · o paciente ainda não leu'}</span>` : ''}
+      ${i.indice_antes != null ? `<p class="indice-iv">Índice: <b>${esc(i.indice_antes)}</b>${i.indice_depois !== i.indice_antes ? ` → <b>${esc(i.indice_depois)}</b>` : ' (sem mudança no esquema)'}</p>` : ''}
+      <button type="button" class="mini" data-status="${i.id}" data-novo="${i.status === 'aberta' ? 'resolvida' : 'aberta'}">${i.status === 'aberta' ? 'Marcar como resolvida' : 'Reabrir'}</button>
+    </li>`).join('') : '<li class="sim-vazio">Nenhuma intervenção registrada ainda.</li>';
+}
+$('intervencoes').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-status]');
+  if (!b) return;
+  try {
+    await api(`/intervencoes/${b.dataset.status}`, { metodo: 'PATCH', corpo: { status: b.dataset.novo } });
+    intervencoes = await api(`/pacientes/${pid}/intervencoes`);
+    desenharIntervencoes();
+  } catch (err) { toast(err.message); }
+});
+
+// ---------- folha de intervenção ----------
+let origem = null;
+function abrirIntervencao({ achado = '', aplicar = false, conduta = '' } = {}) {
+  $('iv-achado').innerHTML = `<option value="">Geral (sem alerta específico)</option>` +
+    analise.achados.map((a) => `<option value="${esc(a.id)}"${a.id === achado ? ' selected' : ''}>${esc(a.titulo)} (${esc(a.severidade)})</option>`).join('');
+  $('iv-condutas').innerHTML = Object.entries(CONDUTAS).map(([k, v]) =>
+    `<label class="chip"><input type="radio" name="conduta" value="${k}"${k === conduta ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('');
+  $('iv-nota').value = '';
+  $('iv-resolvida').checked = false;
+  const temCen = !vazio();
+  $('iv-aplicar-box').hidden = !temCen;
+  $('iv-aplicar').checked = temCen && aplicar;
+  atualizarPrevia();
+  $('iv-mudancas').innerHTML = descreverCenario().map((c) => `<li>${esc(c.txt)}</li>`).join('');
+  if (temCen && !conduta) {
+    const t = cen.trocar.size ? 'troca' : cen.remover.size ? 'suspensao' : cen.alterar.size ? 'ajuste_dose' : '';
+    if (t) document.querySelector(`input[name=conduta][value=${t}]`).checked = true;
+  }
+  $('iv-aviso').hidden = true;
+  origem = document.activeElement;
+  $('folha-iv').classList.add('aberta'); $('folha-iv').setAttribute('aria-hidden', 'false'); $('veu').classList.add('aberto');
+  setTimeout(() => $('iv-nota').focus(), 300);
+}
+function fechar() { $('folha-iv').classList.remove('aberta'); $('folha-iv').setAttribute('aria-hidden', 'true'); $('veu').classList.remove('aberto'); origem?.focus(); }
+$('veu').addEventListener('click', fechar);
+document.querySelector('[data-fechar]').addEventListener('click', fechar);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('folha-iv').classList.contains('aberta')) fechar(); });
+$('nova-iv').addEventListener('click', () => abrirIntervencao({}));
+
+$('form-iv').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const conduta = document.querySelector('input[name=conduta]:checked')?.value;
+  if (!conduta) { $('iv-aviso').textContent = 'Escolha a conduta.'; $('iv-aviso').hidden = false; return; }
+  const corpo = { achado_id: $('iv-achado').value || null, conduta, nota: $('iv-nota').value.trim() || null, status: $('iv-resolvida').checked ? 'resolvida' : undefined };
+  if ($('iv-aplicar').checked && !vazio()) corpo.aplicar = corpoCenario();
+  const b = $('iv-salvar'); b.disabled = true; b.textContent = 'Registrando…';
+  try {
+    const iv = await api(`/pacientes/${pid}/intervencoes`, { metodo: 'POST', corpo });
+    if (corpo.aplicar) limparCenario();
+    fechar();
+    await carregar();
+    toast(iv.indice_depois !== iv.indice_antes ? `Intervenção registrada. Índice de Segurança: ${iv.indice_antes} → ${iv.indice_depois}.` : 'Intervenção registrada.');
+  } catch (err) { $('iv-aviso').textContent = err.message; $('iv-aviso').hidden = false; }
+  finally { b.disabled = false; b.textContent = 'Registrar intervenção'; }
+});
+
+// ---------- prévia do que o paciente vai ver ----------
+let euFarma = null;
+function atualizarPrevia() {
+  const el = $('iv-previa');
+  if (!el || !euFarma) return;
+  const muda = $('iv-aplicar').checked && !$('iv-aplicar-box').hidden;
+  const nota = $('iv-nota').value.trim();
+  const primeiro = (perfil?.nome || 'o paciente').split(' ')[0];
+  el.classList.toggle('inativa', !muda && !nota);
+  el.innerHTML = `${fotoPessoa(euFarma)}<span><b>O que ${esc(primeiro)} vai ver</b>${muda || nota
+    ? `Na próxima vez que entrar, ${esc(primeiro)} recebe um aviso com sua foto, seu CRF e seu telefone${muda ? ', explicando em linguagem simples cada mudança no tratamento' : ''}${nota ? ' e a sua mensagem' : ''}.`
+    : 'Nada por enquanto. Escreva uma mensagem ou aplique o cenário para avisar o paciente.'}</span>`;
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'iv-nota') atualizarPrevia(); });
+document.addEventListener('change', (e) => { if (e.target.id === 'iv-aplicar') atualizarPrevia(); });
+
+// ---------- início ----------
+(async () => {
+  const eu = await api('/eu');
+  if (eu.papel !== 'farmaceutico') return location.replace('/app');
+  $('nome-desk').textContent = eu.nome;
+  pintarAvatar($('avatar-desk'), eu);
+  pintarAvatar($('avatar-m'), eu);
+  euFarma = eu;
+  if (!pid) return location.replace('/painel');
+  await carregar();
+  $('carregando').hidden = true;
+  $('pagina').hidden = false;
+  desenharGrafico();
+})().catch((err) => { if (err.status !== 401) $('carregando').textContent = err.message; });
+</script>
+</body>
+</html>

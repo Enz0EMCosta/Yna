@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Ilustração da farmacêutica Beatriz Andrade">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7e3f8"/>
+      <stop offset="1" stop-color="#e2a6e6"/>
+    </linearGradient>
+    <linearGradient id="jaleco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eee6f0"/>
+    </linearGradient>
+    <clipPath id="recorte"><rect width="240" height="240"/></clipPath>
+  </defs>
+  <g clip-path="url(#recorte)">
+    <rect width="240" height="240" fill="url(#fundo)"/>
+    <circle cx="196" cy="44" r="58" fill="#ffffff" opacity=".28"/>
+    <circle cx="30" cy="210" r="44" fill="#441b4b" opacity=".06"/>
+
+    <!-- cabelo (volume atrás da cabeça) -->
+    <g fill="#2a1712">
+      <circle cx="120" cy="96" r="60"/>
+      <circle cx="72" cy="120" r="30"/>
+      <circle cx="168" cy="120" r="30"/>
+      <circle cx="78" cy="150" r="24"/>
+      <circle cx="162" cy="150" r="24"/>
+      <circle cx="90" cy="64" r="26"/>
+      <circle cx="150" cy="64" r="26"/>
+    </g>
+
+    <!-- pescoço -->
+    <path d="M104 148h32v34c0 9-7 14-16 14s-16-5-16-14z" fill="#94593b"/>
+
+    <!-- jaleco e blusa -->
+    <path d="M24 240c4-36 34-58 72-60l24 26 24-26c38 2 68 24 72 60z" fill="url(#jaleco)"/>
+    <path d="M96 180l24 26 24-26c-6-1-13-2-24-2s-18 1-24 2z" fill="#6b2f75"/>
+    <path d="M96 180l24 26-14 34H84l6-44z" fill="#ffffff" stroke="#e3d6e6" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M144 180l-24 26 14 34h22l-6-44z" fill="#ffffff" stroke="#e3d6e6" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- crachá -->
+    <rect x="152" y="206" width="30" height="20" rx="4" fill="#441b4b"/>
+    <path d="M167 210v12M161 216h12" stroke="#ecb4ef" stroke-width="3" stroke-linecap="round"/>
+    <!-- caneta no bolso -->
+    <rect x="66" y="208" width="4" height="18" rx="2" fill="#8e4a99"/>
+
+    <!-- rosto -->
+    <ellipse cx="81" cy="116" rx="7" ry="10" fill="#a8674a"/>
+    <ellipse cx="159" cy="116" rx="7" ry="10" fill="#a8674a"/>
+    <ellipse cx="120" cy="112" rx="38" ry="44" fill="#b27352"/>
+
+    <!-- cachos da frente -->
+    <g fill="#2a1712">
+      <circle cx="94" cy="72" r="16"/>
+      <circle cx="112" cy="64" r="16"/>
+      <circle cx="131" cy="64" r="16"/>
+      <circle cx="148" cy="74" r="15"/>
+      <circle cx="84" cy="90" r="11"/>
+      <circle cx="157" cy="92" r="11"/>
+    </g>
+    <g fill="none" stroke="#4a2a20" stroke-width="2.5" stroke-linecap="round">
+      <path d="M100 66c4-4 9-4 12 0"/>
+      <path d="M124 60c4-4 9-4 12 0"/>
+      <path d="M142 72c3-3 7-3 10 1"/>
+    </g>
+
+    <!-- sobrancelhas, olhos, óculos -->
+    <path d="M97 98c5-4 12-4 16-1M127 97c4-3 11-3 16 1" stroke="#2a1712" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="106" cy="113" rx="4" ry="4.6" fill="#24140f"/>
+    <ellipse cx="134" cy="113" rx="4" ry="4.6" fill="#24140f"/>
+    <circle cx="107.4" cy="111.4" r="1.3" fill="#fff"/>
+    <circle cx="135.4" cy="111.4" r="1.3" fill="#fff"/>
+    <g fill="none" stroke="#441b4b" stroke-width="3">
+      <rect x="92" y="102" width="27" height="22" rx="10"/>
+      <rect x="121" y="102" width="27" height="22" rx="10"/>
+      <path d="M119 110c1-1 1-1 2 0" stroke-linecap="round"/>
+    </g>
+    <!-- nariz, bochechas, sorriso -->
+    <path d="M120 120c-2 6-3 10 1 11" stroke="#8d5236" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="98" cy="130" r="6" fill="#e0788a" opacity=".35"/>
+    <circle cx="142" cy="130" r="6" fill="#e0788a" opacity=".35"/>
+    <path d="M107 137c7 8 19 8 26 0" stroke="#5e2a2a" stroke-width="3" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- brincos -->
+    <circle cx="79" cy="128" r="3.4" fill="#ecb4ef"/>
+    <circle cx="161" cy="128" r="3.4" fill="#ecb4ef"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+[
+  { "principio": "metformina",             "min": 500,  "max_usual": 2000, "max": 2550, "contexto": "adultos",               "fonte": "Bula da metformina (Anvisa)" },
+  { "principio": "hidroclorotiazida",      "min": 12.5, "max_usual": 25,   "max": 50,   "contexto": "hipertensão",           "fonte": "Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)" },
+  { "principio": "losartana",              "min": 25,   "max_usual": 100,  "max": 100,  "contexto": "hipertensão",           "fonte": "Bula da losartana (Anvisa)" },
+  { "principio": "captopril",              "min": 25,   "max_usual": 150,  "max": 150,  "contexto": "hipertensão",           "fonte": "Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)" },
+  { "principio": "enalapril",              "min": 5,    "max_usual": 40,   "max": 40,   "contexto": "hipertensão",           "fonte": "Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)" },
+  { "principio": "espironolactona",        "min": 12.5, "max_usual": 50,   "max": 100,  "contexto": "hipertensão",           "fonte": "Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)" },
+  { "principio": "sinvastatina",           "min": 10,   "max_usual": 40,   "max": 40,   "contexto": "adultos",               "fonte": "Bula da sinvastatina (Anvisa)" },
+  { "principio": "atorvastatina",          "min": 10,   "max_usual": 80,   "max": 80,   "contexto": "adultos",               "fonte": "Bula da atorvastatina (Anvisa)" },
+  { "principio": "claritromicina",         "min": 500,  "max_usual": 1000, "max": 1000, "contexto": "adultos",               "fonte": "Bula da claritromicina (Anvisa)" },
+  { "principio": "amoxicilina",            "min": 750,  "max_usual": 1500, "max": 3000, "contexto": "adultos",               "fonte": "Bula da amoxicilina (Anvisa)" },
+  { "principio": "cefalexina",             "min": 1000, "max_usual": 4000, "max": 4000, "contexto": "adultos",               "fonte": "Bula da cefalexina (Anvisa)" },
+  { "principio": "ibuprofeno",             "min": 600,  "max_usual": 1200, "max": 2400, "contexto": "adultos",               "fonte": "Bula do ibuprofeno (Anvisa)" },
+  { "principio": "diclofenaco",            "min": 75,   "max_usual": 150,  "max": 150,  "contexto": "adultos",               "fonte": "Bula do diclofenaco (Anvisa)" },
+  { "principio": "empagliflozina",         "min": 10,   "max_usual": 25,   "max": 25,   "contexto": "adultos",               "fonte": "Bula da empagliflozina (Anvisa)" },
+  { "principio": "paracetamol",            "min": 500,  "max_usual": 3000, "max": 4000, "contexto": "adultos",               "fonte": "Bula do paracetamol (Anvisa)" },
+  { "principio": "dipirona",               "min": 500,  "max_usual": 4000, "max": 4000, "contexto": "adultos",               "fonte": "Bula da dipirona (Anvisa)" },
+  { "principio": "omeprazol",              "min": 10,   "max_usual": 40,   "max": 40,   "contexto": "adultos",               "fonte": "Bula do omeprazol (Anvisa)" },
+  { "principio": "ácido acetilsalicílico",  "min": 75,   "max_usual": 325,  "max": 4000, "contexto": "antiagregante: 75 a 325 mg/dia", "fonte": "Bula do ácido acetilsalicílico (Anvisa)" }
+]

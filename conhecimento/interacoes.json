@@ -1,0 +1,121 @@
+[
+  {
+    "id": "sinvastatina-claritromicina",
+    "termos": ["sinvastatina", "claritromicina"],
+    "severidade": "contraindicado",
+    "titulo": "Sinvastatina + Claritromicina",
+    "mensagem_paciente": "Esses dois remédios não devem ser usados juntos. Fale com seu farmacêutico ou médico antes de começar.",
+    "justificativa": "A claritromicina inibe a CYP3A4 e eleva muito os níveis de sinvastatina no sangue, com risco de miopatia e rabdomiólise.",
+    "fonte": "Bula da sinvastatina (Anvisa)"
+  },
+  {
+    "id": "atorvastatina-claritromicina",
+    "termos": ["atorvastatina", "claritromicina"],
+    "severidade": "moderado",
+    "titulo": "Atorvastatina + Claritromicina",
+    "mensagem_paciente": "Juntos, podem aumentar o risco de dores musculares. Pode ser preciso ajustar a dose da atorvastatina.",
+    "justificativa": "A claritromicina eleva os níveis de atorvastatina; durante o uso conjunto, a bula orienta não passar de 20 mg/dia de atorvastatina.",
+    "conduta": "Liberar com alerta; avaliar redução da dose da atorvastatina",
+    "fonte": "Bula da atorvastatina (Anvisa)"
+  },
+  {
+    "id": "bra-ieca",
+    "termos": ["BRA", "IECA"],
+    "severidade": "grave",
+    "titulo": "Duplo bloqueio do sistema renina-angiotensina",
+    "mensagem_paciente": "Esses remédios agem da mesma forma na pressão. Usar os dois juntos pode prejudicar os rins e elevar o potássio do sangue.",
+    "justificativa": "A associação de BRA com IECA aumenta o risco de hipercalemia, hipotensão e piora da função renal, sem benefício cardiovascular adicional.",
+    "fonte": "Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)"
+  },
+  {
+    "id": "aine-sraa-diuretico",
+    "termos": ["AINE", "bloqueador SRAA", "diuretico"],
+    "severidade": "grave",
+    "titulo": "Anti-inflamatório + remédio de pressão + diurético",
+    "mensagem_paciente": "Essa combinação pode sobrecarregar seus rins. Converse com o farmacêutico antes de usar o anti-inflamatório.",
+    "justificativa": "AINE + bloqueador do SRAA (IECA/BRA) + diurético reduzem o fluxo de sangue nos rins e elevam o risco de lesão renal aguda (o chamado \"triple whammy\").",
+    "fonte": "Bula do ibuprofeno (Anvisa); Lapi F. et al., BMJ 2013;346:e8525",
+    "suprime": ["aine-sraa", "aine-diuretico"]
+  },
+  {
+    "id": "aine-sraa",
+    "termos": ["AINE", "bloqueador SRAA"],
+    "severidade": "moderado",
+    "titulo": "Anti-inflamatório + remédio de pressão",
+    "mensagem_paciente": "O anti-inflamatório pode atrapalhar o controle da sua pressão e forçar os rins.",
+    "justificativa": "AINEs reduzem o efeito anti-hipertensivo dos IECA/BRA e podem piorar a função renal.",
+    "fonte": "Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)"
+  },
+  {
+    "id": "aine-diuretico",
+    "termos": ["AINE", "diuretico"],
+    "severidade": "moderado",
+    "titulo": "Anti-inflamatório + diurético",
+    "mensagem_paciente": "O anti-inflamatório pode diminuir o efeito do diurético.",
+    "justificativa": "AINEs retêm sódio e água e reduzem a resposta aos diuréticos.",
+    "fonte": "Bula da hidroclorotiazida (Anvisa)"
+  },
+  {
+    "id": "isglt2-tiazidico",
+    "termos": ["iSGLT2", "tiazidico"],
+    "severidade": "moderado",
+    "titulo": "Efeito diurético somado",
+    "mensagem_paciente": "Juntos, podem fazer você perder mais líquido. Beba água e fique atento a tonturas ao levantar.",
+    "justificativa": "A empagliflozina tem efeito diurético que se soma ao do tiazídico, com risco de desidratação e hipotensão.",
+    "fonte": "Bula da empagliflozina (Anvisa)"
+  },
+  {
+    "id": "beta2-tiazidico",
+    "termos": ["beta2-agonista", "tiazidico"],
+    "severidade": "moderado",
+    "titulo": "Risco de potássio baixo",
+    "mensagem_paciente": "Os dois podem baixar o potássio do sangue. Vale pedir a dosagem de potássio nos exames de rotina.",
+    "justificativa": "Agonistas beta-2 (salbutamol) e diuréticos tiazídicos reduzem o potássio sérico; juntos, aumentam o risco de hipocalemia.",
+    "fonte": "Bula do salbutamol (Anvisa)"
+  },
+  {
+    "id": "poupador-k-sraa",
+    "termos": ["diuretico poupador de potassio", "bloqueador SRAA"],
+    "severidade": "grave",
+    "titulo": "Risco de potássio alto",
+    "mensagem_paciente": "Juntos, podem elevar demais o potássio do sangue. É preciso acompanhamento com exames.",
+    "justificativa": "Espironolactona com IECA/BRA eleva o potássio sérico, com risco de hipercalemia grave, sobretudo se a função renal estiver reduzida.",
+    "fonte": "Bula da espironolactona (Anvisa)"
+  },
+  {
+    "id": "varfarina-aine",
+    "termos": ["varfarina", "AINE"],
+    "severidade": "grave",
+    "titulo": "Risco de sangramento",
+    "mensagem_paciente": "Essa combinação aumenta o risco de sangramento. Não use o anti-inflamatório sem falar com quem acompanha sua varfarina.",
+    "justificativa": "AINEs inibem a função plaquetária e agridem a mucosa gástrica; com varfarina, o risco de hemorragia aumenta muito.",
+    "fonte": "Bula da varfarina (Anvisa)"
+  },
+  {
+    "id": "varfarina-aas",
+    "termos": ["varfarina", "ácido acetilsalicílico"],
+    "severidade": "grave",
+    "titulo": "Risco de sangramento",
+    "mensagem_paciente": "AAS e varfarina juntos aumentam o risco de sangramento. Só use os dois se o médico tiver indicado.",
+    "justificativa": "O AAS inibe a agregação plaquetária e soma efeito ao anticoagulante, elevando o risco de hemorragia.",
+    "fonte": "Bula da varfarina (Anvisa)"
+  },
+  {
+    "id": "varfarina-paracetamol",
+    "termos": ["varfarina", "paracetamol"],
+    "severidade": "leve",
+    "titulo": "Paracetamol frequente e varfarina",
+    "mensagem_paciente": "Usar de vez em quando é seguro. Se for usar todo dia, avise quem acompanha seu INR.",
+    "justificativa": "Doses altas e regulares de paracetamol por vários dias podem elevar o INR de quem usa varfarina.",
+    "fonte": "Bula da varfarina (Anvisa)"
+  },
+  {
+    "id": "aine-antiagregante",
+    "termos": ["AINE", "antiagregante plaquetario"],
+    "severidade": "moderado",
+    "titulo": "Anti-inflamatório + AAS",
+    "mensagem_paciente": "O anti-inflamatório pode diminuir a proteção do AAS ao coração e irritar o estômago.",
+    "justificativa": "O ibuprofeno pode reduzir o efeito antiplaquetário do AAS em baixa dose e soma risco de sangramento gastrointestinal.",
+    "fonte": "Bula do ácido acetilsalicílico (Anvisa)"
+  }
+]

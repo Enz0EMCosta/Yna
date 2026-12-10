@@ -1,0 +1,195 @@
+[
+  {
+    "id": "aine-hipertensao",
+    "alvo": "AINE",
+    "comorbidade": "hipertensao",
+    "severidade": "moderado",
+    "titulo": "Anti-inflamatório e pressão alta",
+    "mensagem_paciente": "Anti-inflamatórios podem aumentar sua pressão. Use pelo menor tempo possível e com orientação.",
+    "justificativa": "AINEs retêm sódio e água e podem elevar a pressão arterial, reduzindo o controle da hipertensão.",
+    "fonte": "Diretrizes Brasileiras de Hipertensão Arterial – 2020 (SBC)"
+  },
+  {
+    "id": "aine-renal",
+    "alvo": "AINE",
+    "comorbidade": "doenca renal",
+    "severidade": "grave",
+    "titulo": "Anti-inflamatório e doença renal",
+    "mensagem_paciente": "Anti-inflamatórios podem piorar a função dos rins.",
+    "justificativa": "AINEs reduzem a perfusão renal e podem agravar a doença renal crônica.",
+    "fonte": "Bula do ibuprofeno (Anvisa)"
+  },
+  {
+    "id": "aine-ic",
+    "alvo": "AINE",
+    "comorbidade": "insuficiencia cardiaca",
+    "severidade": "grave",
+    "titulo": "Anti-inflamatório e insuficiência cardíaca",
+    "mensagem_paciente": "Anti-inflamatórios podem fazer o corpo reter líquido e piorar o coração.",
+    "justificativa": "AINEs retêm sódio e água e podem descompensar a insuficiência cardíaca.",
+    "fonte": "Critérios de Beers – American Geriatrics Society (2023)"
+  },
+  {
+    "id": "aine-idoso",
+    "alvo": "AINE",
+    "comorbidade": "idoso",
+    "severidade": "moderado",
+    "titulo": "Anti-inflamatório após os 65 anos",
+    "mensagem_paciente": "Depois dos 65 anos, anti-inflamatórios pedem mais cuidado com o estômago e os rins.",
+    "justificativa": "Em idosos, AINEs aumentam o risco de sangramento gastrointestinal e de lesão renal; evitar o uso crônico.",
+    "fonte": "Critérios de Beers – American Geriatrics Society (2023)"
+  },
+  {
+    "id": "aine-asma",
+    "alvo": "AINE",
+    "comorbidade": "asma",
+    "severidade": "leve",
+    "titulo": "Anti-inflamatório e asma",
+    "mensagem_paciente": "Se você já teve crise de asma depois de tomar anti-inflamatório, não use.",
+    "justificativa": "Parte das pessoas com asma tem broncoespasmo desencadeado por AINEs.",
+    "fonte": "Bula do ibuprofeno (Anvisa)"
+  },
+  {
+    "id": "tiazidico-diabetes",
+    "alvo": "tiazidico",
+    "comorbidade": "diabetes",
+    "severidade": "moderado",
+    "titulo": "Diurético e glicemia",
+    "mensagem_paciente": "Esse diurético pode aumentar o açúcar no sangue. Acompanhe sua glicemia.",
+    "justificativa": "Diuréticos tiazídicos podem elevar a glicemia e exigir ajuste do tratamento do diabetes.",
+    "fonte": "Bula da hidroclorotiazida (Anvisa)"
+  },
+  {
+    "id": "metformina-renal",
+    "alvo": "metformina",
+    "comorbidade": "doenca renal",
+    "severidade": "grave",
+    "titulo": "Metformina e doença renal",
+    "mensagem_paciente": "Com os rins comprometidos, a dose de metformina precisa ser revista pelo médico.",
+    "justificativa": "Na doença renal a metformina se acumula e aumenta o risco de acidose láctica; a dose depende da taxa de filtração.",
+    "fonte": "Bula da metformina (Anvisa)"
+  },
+  {
+    "id": "estatina-figado",
+    "alvo": "estatina",
+    "comorbidade": "doenca do figado",
+    "severidade": "grave",
+    "titulo": "Estatina e doença do fígado",
+    "mensagem_paciente": "Com doença no fígado, esse remédio para colesterol precisa de acompanhamento com exames.",
+    "justificativa": "Estatinas são contraindicadas na doença hepática ativa e exigem monitorar as enzimas hepáticas.",
+    "fonte": "Bula da sinvastatina (Anvisa)"
+  },
+  {
+    "id": "sraa-gestacao",
+    "alvo": "bloqueador SRAA",
+    "comorbidade": "gestacao",
+    "severidade": "contraindicado",
+    "titulo": "Remédio de pressão na gestação",
+    "mensagem_paciente": "Esse remédio de pressão não deve ser usado na gravidez. Fale com seu médico.",
+    "justificativa": "IECA e BRA são contraindicados na gestação pelo risco de dano renal e malformações no feto.",
+    "fonte": "Bula da losartana (Anvisa)"
+  },
+  {
+    "id": "estatina-gestacao",
+    "alvo": "estatina",
+    "comorbidade": "gestacao",
+    "severidade": "contraindicado",
+    "titulo": "Estatina na gestação",
+    "mensagem_paciente": "Remédios para colesterol desse tipo não devem ser usados na gravidez.",
+    "justificativa": "Estatinas são contraindicadas na gestação.",
+    "fonte": "Bula da sinvastatina (Anvisa)"
+  },
+  {
+    "id": "varfarina-gestacao",
+    "alvo": "varfarina",
+    "comorbidade": "gestacao",
+    "severidade": "contraindicado",
+    "titulo": "Varfarina na gestação",
+    "mensagem_paciente": "A varfarina não deve ser usada na gravidez. Fale com seu médico.",
+    "justificativa": "A varfarina atravessa a placenta e pode causar malformações e hemorragia fetal.",
+    "fonte": "Bula da varfarina (Anvisa)"
+  },
+  {
+    "id": "aine-ulcera",
+    "alvo": "AINE",
+    "comorbidade": "ulcera ou gastrite",
+    "severidade": "grave",
+    "titulo": "Anti-inflamatório e estômago sensível",
+    "mensagem_paciente": "Anti-inflamatórios podem causar sangramento no estômago de quem tem úlcera ou gastrite. Converse com o farmacêutico antes de usar.",
+    "justificativa": "AINEs inibem a COX-1 e reduzem a proteção da mucosa gástrica, aumentando o risco de úlcera e sangramento digestivo em quem já tem doença péptica.",
+    "conduta": "Evitar; se indispensável, menor dose pelo menor tempo e com protetor gástrico (IBP)",
+    "fonte": "Bulas dos anti-inflamatórios (Anvisa)"
+  },
+  {
+    "id": "aas-ulcera",
+    "alvo": "ácido acetilsalicílico",
+    "comorbidade": "ulcera ou gastrite",
+    "severidade": "grave",
+    "titulo": "AAS e estômago sensível",
+    "mensagem_paciente": "O AAS pode causar sangramento no estômago de quem tem úlcera ou gastrite.",
+    "justificativa": "O ácido acetilsalicílico lesa a mucosa gástrica e inibe a agregação plaquetária, somando risco de sangramento digestivo.",
+    "conduta": "Avaliar a indicação com o médico; considerar protetor gástrico",
+    "fonte": "Bula do ácido acetilsalicílico (Anvisa)"
+  },
+  {
+    "id": "anticoag-coagulacao",
+    "alvo": "anticoagulante",
+    "comorbidade": "problemas de coagulacao",
+    "severidade": "grave",
+    "titulo": "Anticoagulante e problema de coagulação",
+    "mensagem_paciente": "Você já tem um problema de coagulação. Este remédio \"afina\" o sangue e pode aumentar sangramentos.",
+    "justificativa": "Anticoagulantes em pacientes com distúrbios de hemostasia aumentam muito o risco de hemorragia.",
+    "conduta": "Uso somente com acompanhamento médico e exames de coagulação",
+    "fonte": "Bulas dos anticoagulantes (Anvisa)"
+  },
+  {
+    "id": "aine-coagulacao",
+    "alvo": "AINE",
+    "comorbidade": "problemas de coagulacao",
+    "severidade": "moderado",
+    "titulo": "Anti-inflamatório e problema de coagulação",
+    "mensagem_paciente": "Anti-inflamatórios podem aumentar o risco de sangramento em quem tem problema de coagulação.",
+    "justificativa": "AINEs inibem a função plaquetária de forma reversível, somando risco de sangramento.",
+    "fonte": "Bulas dos anti-inflamatórios (Anvisa)"
+  },
+  {
+    "id": "beta2-arritmia",
+    "alvo": "beta2-agonista",
+    "comorbidade": "arritmia cardiaca",
+    "severidade": "moderado",
+    "titulo": "Broncodilatador e arritmia",
+    "mensagem_paciente": "Este remédio para respirar pode acelerar o coração. Observe palpitações e avise seu médico.",
+    "justificativa": "Beta-2 agonistas podem causar taquicardia e arritmias, sobretudo em doses altas ou em pacientes com doença cardíaca.",
+    "fonte": "Bula do salbutamol (Anvisa)"
+  },
+  {
+    "id": "aine-gestacao",
+    "alvo": "AINE",
+    "comorbidade": "gestacao",
+    "severidade": "grave",
+    "titulo": "Anti-inflamatório na gestação",
+    "mensagem_paciente": "Anti-inflamatórios não são recomendados na gravidez, principalmente no fim da gestação. Fale com seu médico.",
+    "justificativa": "AINEs a partir da 20ª semana podem causar oligoidrâmnio e fechamento precoce do ducto arterioso fetal.",
+    "fonte": "Bulas dos anti-inflamatórios (Anvisa)"
+  },
+  {
+    "id": "quinolona-epilepsia",
+    "alvo": "quinolona",
+    "comorbidade": "epilepsia",
+    "severidade": "moderado",
+    "titulo": "Antibiótico e epilepsia",
+    "mensagem_paciente": "Este antibiótico pode facilitar crises convulsivas em quem tem epilepsia.",
+    "justificativa": "Fluoroquinolonas diminuem o limiar convulsivo (antagonismo GABA-A).",
+    "fonte": "Bula do ciprofloxacino (Anvisa)"
+  },
+  {
+    "id": "tramadol-epilepsia",
+    "alvo": "tramadol",
+    "comorbidade": "epilepsia",
+    "severidade": "grave",
+    "titulo": "Tramadol e epilepsia",
+    "mensagem_paciente": "O tramadol pode provocar convulsões em quem tem epilepsia.",
+    "justificativa": "O tramadol reduz o limiar convulsivo; é contraindicado em epilepsia não controlada.",
+    "fonte": "Bula do tramadol (Anvisa)"
+  }
+]

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<script src="/js/tema.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YNA · Painel do farmacêutico</title>
+<link rel="icon" type="image/png" href="/assets/logo-yna.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/yna.css">
+<style>
+.cab{background:var(--marca);color:var(--branco);padding:16px 20px 20px;border-radius:0 0 28px 28px}
+.cab__linha{display:flex;align-items:center;justify-content:space-between}
+.cab__linha img{height:26px}
+.cab .icone{color:var(--branco)}
+.cab .icone:hover{background:rgba(255,255,255,.12)}
+.cab h1{color:var(--branco);font-size:24px}
+.ola-linha{display:flex;gap:14px;align-items:center;margin-top:16px}
+.ola-linha .foto-pessoa{width:56px;height:56px;font-size:19px;background:rgba(255,255,255,.14);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.85);animation:ola-foto .7s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes ola-foto{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.ola-linha small{display:block;color:rgba(255,255,255,.72);font-size:13px;margin-top:2px}
+.cab__acoes{display:flex;gap:8px;align-items:center}
+.perfil-btn{display:flex;align-items:center;gap:10px;height:44px;padding:3px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;transition:background .2s,transform .2s,box-shadow .25s}
+.perfil-btn:hover{background:rgba(255,255,255,.18);transform:translateY(-1px);box-shadow:0 10px 22px -12px rgba(0,0,0,.6)}
+.perfil-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.perfil-btn .foto-pessoa{width:36px;height:36px;font-size:13px;background:rgba(255,255,255,.18);color:#fff}
+.perfil-btn__txt{display:none;padding-right:12px;line-height:1.15}
+.perfil-btn__txt b{display:block;font-size:13.5px;font-weight:600}
+.perfil-btn__txt small{font-size:12px;color:rgba(255,255,255,.7)}
+.cab p{color:rgba(255,255,255,.72);font-size:14px;margin-top:2px}
+.numeros{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
+.numeros div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px}
+.numeros b{display:block;font:700 22px var(--t);color:var(--branco)}
+.numeros span{font-size:12.5px;color:rgba(255,255,255,.75)}
+.lista{list-style:none;padding:16px 20px 28px;display:grid;gap:12px}
+.pac{border:1.5px solid var(--borda);border-radius:18px;overflow:hidden}
+.pac summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:center;padding:14px}
+.pac summary::-webkit-details-marker{display:none}
+.pac summary:hover{background:var(--lilas-3)}
+.pac__info{flex:1}
+.pac__info b{display:block;font-size:16px}
+.pac__info small{display:block;font-size:13px;color:var(--suave);line-height:1.4}
+.pac__sev{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pac__corpo{padding:0 14px 14px}
+.pac__corpo .alertas{margin-top:4px}
+.abrir{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;margin:2px 0 12px;border-radius:12px;font-size:14.5px}
+.abrir svg{width:18px;height:18px}
+.tag-iv{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--lilas-3);color:var(--roxo)}
+.ok-pac{font-size:14px;color:var(--ok);background:var(--ok-bg);padding:12px 14px;border-radius:12px}
+.adesao-baixa{color:var(--s-contra);font-weight:600}
+.nota{padding:0 20px 28px;font-size:12.5px;line-height:1.5;color:var(--suave)}
+.carregando{padding:60px 20px;text-align:center;color:var(--suave)}
+
+/* computador */
+@media(min-width:900px){
+  .cab{border-radius:0;padding:20px max(32px, calc((100% - 1200px) / 2)) 32px}
+  .cab h1{font-size:32px}
+  .ola-linha{margin-top:24px;gap:18px}
+  .ola-linha .foto-pessoa{width:72px;height:72px;font-size:24px}
+  .perfil-btn__txt{display:block}
+  .cab p{font-size:15px}
+  .numeros{grid-template-columns:repeat(4, minmax(0, 200px));gap:12px;margin-top:20px}
+  .numeros div{padding:14px 18px}
+  .numeros b{font-size:28px}
+  .lista{max-width:1200px;margin:0 auto;padding:28px 32px;grid-template-columns:repeat(auto-fill, minmax(460px, 1fr));align-items:start;gap:16px}
+  .pac{background:var(--sup)}
+  .nota{max-width:1200px;margin:0 auto;padding:0 32px 40px}
+}
+</style>
+<link rel="stylesheet" href="/css/efeitos.css">
+<link rel="stylesheet" href="/css/tema.css">
+<script src="/js/efeitos.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="rolagem">
+    <header class="cab">
+      <div class="cab__linha">
+        <img src="/assets/logo-yna-branco.png" alt="YNA">
+        <div class="cab__acoes"><button class="tema-botao claro" type="button" data-tema aria-label="Ligar modo noite" aria-pressed="false"><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+        <a class="perfil-btn" href="/perfil-farmaceutico" aria-label="Meu perfil profissional" title="Meu perfil"><span id="pf-foto"><span class="foto-pessoa"></span></span><span class="perfil-btn__txt"><b id="pf-nome"></b><small>Meu perfil</small></span></a>
+        <button class="icone" id="sair" type="button" aria-label="Sair">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+        </div>
+      </div>
+      <div class="ola-linha"><span id="ola-foto"></span><div><h1 id="ola">Painel do farmacêutico</h1><small id="ola-sub"></small></div></div>
+      <p>Seus pacientes, ordenados por risco: quem precisa de atenção primeiro. Abra um paciente para simular cenários, ver alternativas e registrar intervenções.</p>
+      <div class="numeros" id="numeros"></div>
+    </header>
+    <ul class="lista" id="lista"><li class="carregando">Analisando pacientes…</li></ul>
+    <p class="nota">Ordenação pelo Índice de Segurança (menor primeiro); em empate, pela gravidade dos achados. A YNA recomenda e explica; a decisão é sempre do profissional.</p>
+  </div>
+</div>
+
+<script type="module">
+import { api, esc } from '/js/api.js';
+import { cardAchado, anel, selo } from '/js/sad.js';
+import { fotoPessoa } from '/js/conta.js';
+
+const $ = (id) => document.getElementById(id);
+
+async function iniciar() {
+  const eu = await api('/eu');
+  if (eu.papel !== 'farmaceutico') return location.replace('/app');
+  const r = await api('/painel');
+  const lista = r.pacientes;
+  const f = r.farmaceutico;
+  $('ola').textContent = `Olá, ${f.nome.split(' ')[0]}`;
+  $('ola-sub').textContent = [f.crf, f.local_trabalho].filter(Boolean).join(' · ');
+  $('ola-foto').innerHTML = fotoPessoa(f);
+  $('pf-foto').innerHTML = fotoPessoa(f);
+  $('pf-nome').textContent = f.nome;
+
+  const risco = lista.filter((p) => p.indice.faixa === 'risco').length;
+  const contra = lista.filter((p) => p.contagem.contraindicado > 0 || p.contagem.grave > 0).length;
+  $('numeros').innerHTML = `
+    <div><b>${lista.length}</b><span>pacientes</span></div>
+    <div><b>${risco}</b><span>em risco alto</span></div>
+    <div><b>${contra}</b><span>com alerta grave</span></div>
+    <div><b>${lista.reduce((s, p) => s + p.intervencoes_abertas, 0)}</b><span>intervenções abertas</span></div>`;
+
+  $('lista').innerHTML = lista.map((p, i) => {
+    const sev = Object.entries(p.contagem).filter(([, n]) => n).map(([s, n]) => selo(s, n)).join('');
+    const ad = p.adesao_7d.percentual;
+    const adTxt = ad == null ? 'sem doses registradas' : `adesão ${ad}% em 7 dias`;
+    const cond = [...p.paciente.comorbidades, ...p.paciente.alergias.map((a) => `alergia a ${a}`)].join(', ') || 'sem condições informadas';
+    return `
+    <li>
+      <details class="pac"${i === 0 && p.achados.length ? ' open' : ''}>
+        <summary>
+          ${anel(p.indice.valor, p.indice.faixa, 56, 6)}
+          <div class="pac__info">
+            <b>${esc(p.paciente.nome)}${p.paciente.idade != null ? `, ${esc(p.paciente.idade)} anos` : ''}</b>
+            <small>${esc(cond)}</small>
+            <small>${esc(p.n_medicamentos)} medicamentos · <span class="${ad != null && ad < 80 ? 'adesao-baixa' : ''}">${esc(adTxt)}</span></small>
+            ${sev || p.intervencoes_abertas ? `<div class="pac__sev">${sev}${p.intervencoes_abertas ? `<span class="tag-iv">${p.intervencoes_abertas} ${p.intervencoes_abertas === 1 ? 'intervenção aberta' : 'intervenções abertas'}</span>` : ''}</div>` : ''}
+          </div>
+        </summary>
+        <div class="pac__corpo">
+          <a class="btn prim abrir" href="/acompanhamento?id=${p.paciente.id}">Abrir acompanhamento <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          ${p.achados.length
+            ? `<ul class="alertas">${p.achados.map((a) => cardAchado(a, { tecnico: true })).join('')}</ul>`
+            : '<p class="ok-pac">Nenhum problema encontrado no esquema atual.</p>'}
+        </div>
+      </details>
+    </li>`;
+  }).join('');
+}
+
+$('sair').addEventListener('click', async () => {
+  await api('/logout', { metodo: 'POST', redirecionar401: false }).catch(() => {});
+  location.href = '/#entrar';
+});
+
+iniciar().catch((e) => { if (e.status !== 401) $('lista').innerHTML = `<li class="carregando">${esc(e.message)}</li>`; });
+</script>
+</body>
+</html>
